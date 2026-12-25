@@ -15,6 +15,7 @@ Components marked "In the app" are included. Some others are used in the prototy
 | [CameraX](https://developer.android.com/jetpack/androidx/releases/camera) 1.6.2 (camera2, lifecycle, view) | The camera on Android | Apache 2.0 | In the app, with its licence. The [project's licence file](https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt) is checked. Each part's own package file for 1.6.2 also names Apache 2.0, as printed by the Android build |
 | [libyuv](https://chromium.googlesource.com/libyuv/libyuv/), inside CameraX's core part | Picture conversion | BSD 3-Clause | In the app, with its licence. Licence text taken from a [GitHub copy](https://github.com/lemenkov/libyuv/blob/main/LICENSE) of the project |
 | [image](https://pub.dev/packages/image) 4.14.0 | Writing JPEG files | MIT | In the app. Licence file checked |
+| [archive](https://pub.dev/packages/archive) 4.8.0 | Writing Word, Excel and zip files | MIT | In the app. Licence file checked |
 | [Tesseract](https://github.com/tesseract-ocr/tesseract/tree/5.5.6) 5.5.6 | Reading text | Apache 2.0 | In the app, with its licence. Licence file checked |
 | Tesseract's empty font, `tessdata/pdf.ttf` in the same version | Invisible text in PDFs | Apache 2.0 | In the app as `assets/fonts/Invisible.ttf`. Covered by the same licence file |
 | [Leptonica](https://github.com/DanBloomberg/leptonica/tree/1.87.0) 1.87.0 | Picture handling inside Tesseract | BSD 2-Clause | In the app, with its licence. Licence file checked |
@@ -62,7 +63,8 @@ These run checks only and are never shipped.
 | Component | Use | Licence | Status |
 | --- | --- | --- | --- |
 | [lints](https://pub.dev/packages/lints) 6.1.0, [test](https://pub.dev/packages/test) 1.34.0 | Dart checks | BSD 3-Clause | Licence files checked |
-| [ReportLab](https://pypi.org/project/reportlab/) 5.0.1 | Made `test/data/form.pdf` | BSD 3-Clause | Licence file checked. Not included in the repository |
+| [ReportLab](https://pypi.org/project/reportlab/) 5.0.1 | Made `test/data/form.pdf` and `test/data/report.pdf`, which are our own | BSD 3-Clause | Licence file checked. Not included in the repository |
+| [xml](https://pub.dev/packages/xml) 7.2.0 | Checks exported files in the tests | MIT | Licence file checked |
 | [pdf.js](https://www.npmjs.com/package/pdfjs-dist) 6.5.438 | Viewer check | Apache 2.0 | Licence file checked |
 | [Playwright](https://www.npmjs.com/package/playwright) 1.63.0 | Runs Chromium for the viewer check | Apache 2.0 | Licence file checked |
 | Poppler 24.02 | Viewer check, run as a separate program | GPL | To confirm. Not included in the repository |

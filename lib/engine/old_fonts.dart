@@ -28,7 +28,7 @@ Future<bool> usesOldSinhalaFont(PdfDocument document, PdfPage page) async {
           switch (pdfium.FPDFPageObj_GetType(object)) {
             case FPDF_PAGEOBJ_TEXT:
               final font = pdfium.FPDFTextObj_GetFont(object);
-              return font != nullptr && seen.add(font.address) && isOldSinhalaFont(_name(pdfium, font, arena));
+              return font != nullptr && seen.add(font.address) && isOldSinhalaFont(fontName(pdfium, font, arena));
             case FPDF_PAGEOBJ_FORM when depth < 5:
               final count = pdfium.FPDFFormObj_CountObjects(object);
               for (var i = 0; i < count; i++) {
@@ -50,7 +50,7 @@ Future<bool> usesOldSinhalaFont(PdfDocument document, PdfPage page) async {
   });
 }
 
-String _name(PDFium pdfium, FPDF_FONT font, Arena arena) {
+String fontName(PDFium pdfium, FPDF_FONT font, Arena arena) {
   const size = 256;
   final buffer = arena<Char>(size);
   final length = pdfium.FPDFFont_GetBaseFontName(font, buffer, size);

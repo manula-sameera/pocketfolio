@@ -4,6 +4,13 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | Word files have two layouts, exact and easy to edit. Exact is the first choice | Manula wants exports to look the same as the PDF. No single layout can both match every line and be easy to edit |
+| 2026-12-25 | Our own code writes the Word, Excel, HTML and Markdown files | It controls the place of every line, writes one page at a time and works without the internet |
+| 2026-12-25 | Office fonts replace fonts in the PDF, and only our Sinhala font is put inside files | Fonts in a PDF are usually cut down and may not be copied. Letter spacing makes up for the difference in width |
+| 2026-12-25 | A diagram with labels becomes one picture in the easy layout | Its labels drifted away from its shapes in a test file |
+| 2026-12-25 | Text that cannot be read reliably is exported as a picture | A right picture is better than wrong letters |
+| 2026-12-25 | In Excel only clear numbers become numbers. Dates and numbers with a leading zero stay text | A changed date or phone number is worse than one that is text |
+| 2026-12-25 | "Export" replaces "Save a copy" in the menu | Saving the whole PDF is now one of its formats |
 | 2026-12-25 | New text uses one font, Noto Sans Sinhala, in its version with Latin letters. The hinting is left out | It has both scripts, so mixed lines look even. The usual version lacks £, €, • and accented letters. Hinting is only for small old screens and would nearly double the size |
 | 2026-12-25 | Text is shaped by HarfBuzz through our own small library in `native/text/`. Replaces harfbuzz_ffi | 0.3 MB instead of 3.3 MB on Linux, because it has only the few functions that are needed |
 | 2026-12-25 | Replacing text covers the old text with the colour of the paper. The app says that the old text stays in the file | True text editing comes in phase 5. A cover is not redaction, and people must not mistake it for that |

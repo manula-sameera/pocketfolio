@@ -28,9 +28,10 @@ The interface never calls an engine directly, with one exception: the reader use
 | `lib/forms/` | The screen for filling in a form |
 | `lib/pages/` | The page editor: reorder, turn, remove, add and split off pages |
 | `lib/markup/` | The marking screen: highlights, drawings and notes. Nothing is written until the user saves |
+| `lib/export/` | Makes Word, Excel, HTML, Markdown, image and PDF files, and the screen for it. See [export.md](export.md) |
 | `lib/widgets/` | Dialogs used by more than one screen |
 | `lib/settings/` | Theme choice and settings screen |
-| `lib/engine/` | Reads a PDF's page count and first page for the library. Writes changed page lists to a new PDF. Reads, adds and removes marks. Adds invisible text. Writes new text, covers and signatures, and fills in forms. `text/` shapes text and builds the fonts for it. Decodes photos, cleans up scanned pages and writes them to a PDF |
+| `lib/engine/` | Reads a PDF's page count and first page for the library. Writes changed page lists to a new PDF. Reads, adds and removes marks. Adds invisible text. Writes new text, covers and signatures, and fills in forms. Reads the text, shapes and pictures of a page for exporting. `text/` shapes text and builds the fonts for it. Decodes photos, cleans up scanned pages and writes them to a PDF |
 | `lib/l10n/` | Interface text |
 
 ## Components
