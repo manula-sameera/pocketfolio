@@ -22,6 +22,9 @@ Future<void> main(List<String> arguments) async {
       yield LicenseEntryWithLineBreaks([
         'AndroidX CameraX',
       ], await rootBundle.loadString('assets/licenses/AndroidX-Apache-2.0.txt'));
+      yield LicenseEntryWithLineBreaks([
+        'libyuv',
+      ], await rootBundle.loadString('assets/licenses/libyuv-BSD-3-Clause.txt'));
     }
   });
   final directory = await getApplicationSupportDirectory();

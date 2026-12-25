@@ -68,8 +68,8 @@ jobs:
           for apk in app-*-release.apk; do
             ls -l "$apk"
             "$tools/aapt2" dump badging "$apk" | grep -E "^package|dkVersion|uses-permission|native-code"
-            if "$tools/aapt2" dump permissions "$apk" | grep -q android.permission.INTERNET; then
-              echo "The app must not ask for internet access yet."; exit 1
+            if "$tools/aapt2" dump permissions "$apk" | grep -qE "android.permission.(INTERNET|ACCESS_NETWORK_STATE)"; then
+              echo "The app must not ask for network access yet."; exit 1
             fi
           done
           "$tools/zipalign" -c -P 16 4 app-arm64-v8a-release.apk

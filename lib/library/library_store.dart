@@ -103,6 +103,7 @@ class LibraryStore extends ChangeNotifier {
       try {
         final list = jsonDecode(await _index.readAsString()) as List<dynamic>;
         _items = [for (final json in list) LibraryItem.fromJson(json as Map<String, dynamic>)];
+        await _deleteLeftovers();
       } on Object {
         // Keep the unreadable list for repair instead of overwriting it.
         await _index.rename('${_index.path}.damaged');
@@ -110,6 +111,16 @@ class LibraryStore extends ChangeNotifier {
     }
     _sort();
     notifyListeners();
+  }
+
+  /// Deletes files of entries that are gone. Windows cannot delete a file while it is still open.
+  Future<void> _deleteLeftovers() async {
+    final ids = {for (final item in _items) item.id};
+    for (final folder in ['files', 'thumbnails']) {
+      await for (final file in Directory(p.join(directory.path, folder)).list()) {
+        if (!ids.contains(p.basenameWithoutExtension(file.path))) await _tryDelete(File(file.path));
+      }
+    }
   }
 
   /// Adds the PDF at [path], or returns the existing entry for the same file.
@@ -124,7 +135,21 @@ class LibraryStore extends ChangeNotifier {
   /// Adds a document made in the app. The library keeps its own copy of the file at [path].
   Future<LibraryItem> addCreated(String path, String name) => _add(path, name, keepCopy: true, onlyCopy: true);
 
-  Future<LibraryItem> _add(String path, String name, {required bool keepCopy, bool onlyCopy = false}) async {
+  /// Saves the changed document at [path] over [item] if the app owns that file, or as a new document called [newName].
+  Future<LibraryItem> saveChanges(LibraryItem item, String path, {required String newName}) async {
+    if (!item.ownsFile) return addCreated(path, newName);
+    final changed = await _add(path, item.name, keepCopy: true, onlyCopy: true, lastPage: item.lastPage);
+    await remove(item);
+    return changed;
+  }
+
+  Future<LibraryItem> _add(
+    String path,
+    String name, {
+    required bool keepCopy,
+    bool onlyCopy = false,
+    int lastPage = 1,
+  }) async {
     final id = _now().microsecondsSinceEpoch.toString();
     final target = keepCopy ? _copyPath(id) : p.absolute(path);
     try {
@@ -139,6 +164,7 @@ class LibraryStore extends ChangeNotifier {
         onlyCopy: onlyCopy,
         pageCount: info.pageCount,
         locked: info.locked,
+        lastPage: lastPage,
       );
       _items.add(item);
       await _changed();
@@ -160,8 +186,8 @@ class LibraryStore extends ChangeNotifier {
   Future<void> remove(LibraryItem item) async {
     _items.removeWhere((i) => i.id == item.id);
     await _changed();
-    if (item.ownsFile) await _deleteIfPresent(File(item.path));
-    await _deleteIfPresent(thumbnail(item));
+    if (item.ownsFile) await _tryDelete(File(item.path));
+    await _tryDelete(thumbnail(item));
   }
 
   Future<LibraryItem> _update(String id, LibraryItem Function(LibraryItem) change) async {
@@ -196,6 +222,15 @@ class LibraryStore extends ChangeNotifier {
   }
 
   void _sort() => _items.sort((a, b) => b.openedAt.compareTo(a.openedAt));
+
+  /// A file that cannot be deleted now is deleted at the next start.
+  static Future<void> _tryDelete(File file) async {
+    try {
+      await _deleteIfPresent(file);
+    } on FileSystemException {
+      return;
+    }
+  }
 
   static Future<void> _deleteIfPresent(File file) async {
     if (await file.exists()) await file.delete();

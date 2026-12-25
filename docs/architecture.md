@@ -21,9 +21,10 @@ The interface never calls an engine directly, with one exception: the reader use
 | `lib/scan/` | The scan in progress, the live camera, the large preview and the corner editor. `steady_page.dart` decides when to take a photo |
 | `lib/reader/` | Viewer, search, page thumbnails and password prompt |
 | `lib/pages/` | The page editor: reorder, turn, remove, add and split off pages |
+| `lib/markup/` | The marking screen: highlights, drawings and notes. Nothing is written until the user saves |
 | `lib/widgets/` | Dialogs used by more than one screen |
 | `lib/settings/` | Theme choice and settings screen |
-| `lib/engine/` | Reads a PDF's page count and first page for the library. Writes changed page lists to a new PDF. Decodes photos, cleans up scanned pages and writes them to a PDF |
+| `lib/engine/` | Reads a PDF's page count and first page for the library. Writes changed page lists to a new PDF. Reads, adds and removes marks. Decodes photos, cleans up scanned pages and writes them to a PDF |
 | `lib/l10n/` | Interface text |
 
 ## Components

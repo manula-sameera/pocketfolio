@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -48,6 +49,17 @@ void main() {
     return file.path;
   }
 
+  /// Lets the pages and the last save finish, so that the folder can be deleted.
+  Future<void> finish(WidgetTester tester) async {
+    var saved = false;
+    unawaited(session.setLook(ScanLook.grey).then((_) => saved = true));
+    for (var i = 0; i < 200 && !(saved && session.ready); i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+      await tester.pump(const Duration(milliseconds: 5));
+    }
+    expect((saved, session.ready), (true, true));
+  }
+
   Future<void> show(WidgetTester tester, Widget screen, Size size) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -83,12 +95,7 @@ void main() {
       await tester.pump();
       expect(first.edit.look, ScanLook.blackAndWhite);
       expect(tester.takeException(), isNull);
-      // Lets the pages finish.
-      for (var i = 0; i < 100 && !session.ready; i++) {
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
-        await tester.pump(const Duration(milliseconds: 5));
-      }
-      expect(session.ready, isTrue);
+      await finish(tester);
     });
   }
 
@@ -142,6 +149,7 @@ void main() {
       expect(find.text('Saved. Move to the next page.'), findsOneWidget);
       expect(find.text('Done, 1'), findsOneWidget);
       expect(tester.takeException(), isNull);
+      await finish(tester);
       messenger.setMockMethodCallHandler(camera, null);
       messenger.setMockMethodCallHandler(SystemChannels.platform_views, null);
     });

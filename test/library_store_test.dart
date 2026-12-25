@@ -108,6 +108,25 @@ void main() {
     expect(await File(item.path).readAsString(), 'scan');
   });
 
+  test('saving changes replaces the copy of the app, but never a file of the user', () async {
+    final marked = await source('marked.pdf', 'marked');
+    final phone = store(copyFiles: true);
+    await phone.load();
+    final copy = await phone.add((await source('a.pdf', 'a')).path);
+    final changed = await phone.saveChanges(copy.copyWith(lastPage: 2), marked.path, newName: 'a edited.pdf');
+    expect(phone.items, [changed]);
+    expect((changed.name, changed.lastPage), ('a.pdf', 2));
+    expect(await File(changed.path).readAsString(), 'marked');
+    expect(await File(copy.path).exists(), isFalse);
+
+    final desktop = store(copyFiles: false);
+    await desktop.load();
+    final original = await desktop.add((await source('b.pdf', 'b')).path);
+    await desktop.saveChanges(original, marked.path, newName: 'b edited.pdf');
+    expect(desktop.items.map((item) => item.name), containsAll(['b.pdf', 'b edited.pdf']));
+    expect(await File(original.path).readAsString(), 'b');
+  });
+
   test('a damaged list is set aside', () async {
     final app = await Directory(p.join(root.path, 'app')).create();
     await File(p.join(app.path, 'library.json')).writeAsString('{not json');

@@ -10,6 +10,7 @@ import '../engine/pdf_pages.dart';
 import '../l10n/app_localizations.dart';
 import '../library/library_store.dart';
 import '../theme.dart';
+import '../widgets/discard_dialog.dart';
 import '../widgets/name_dialog.dart';
 import '../widgets/page_number_dialog.dart';
 import '../widgets/password_dialog.dart';
@@ -154,21 +155,7 @@ class _PageEditorScreenState extends State<PageEditorScreen> {
   }
 
   Future<void> _leave() async {
-    final l10n = AppLocalizations.of(context);
-    if (_pages.changed) {
-      final discard = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.discardChangesTitle),
-          content: Text(l10n.discardChangesBody),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.keepScanning)),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.discard)),
-          ],
-        ),
-      );
-      if (discard != true) return;
-    }
+    if (_pages.changed && !await confirmDiscard(context)) return;
     if (mounted) Navigator.pop(context);
   }
 

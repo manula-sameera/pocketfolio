@@ -114,8 +114,9 @@ void main() {
     final session = await open();
     final page = await add(session, 'a');
     unawaited(session.setLook(ScanLook.grey));
-    unawaited(session.setLook(ScanLook.blackAndWhite));
+    final saved = session.setLook(ScanLook.blackAndWhite);
     await session.writePdf();
+    await saved;
     expect(page.ready, isTrue);
     expect(engine.looks.last, ScanLook.blackAndWhite);
   });

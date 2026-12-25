@@ -9,6 +9,8 @@ import 'package:pdfrx/pdfrx.dart';
 import '../l10n/app_localizations.dart';
 import '../library/library_store.dart';
 import '../engine/pdf_pages.dart';
+import '../markup/markup_screen.dart';
+import '../markup/page_place.dart';
 import '../pages/page_editor_screen.dart';
 import '../theme.dart';
 import '../widgets/page_number_dialog.dart';
@@ -127,10 +129,29 @@ class _ReaderScreenState extends State<ReaderScreen> {
         ),
       ),
     );
-    if (saved == null || !mounted) return;
+    if (saved != null) await _switchTo(saved);
+  }
+
+  Future<void> _markUp(AppLocalizations l10n) async {
+    if (!(_document?.permissions?.allowsModifyAnnotations ?? true)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.marksProtected)));
+      return;
+    }
+    final saved = await Navigator.of(context).push(
+      MaterialPageRoute<LibraryItem>(
+        builder: (_) =>
+            MarkupScreen(item: widget.item, library: widget.library, firstPage: _page.value, password: _password),
+      ),
+    );
+    if (saved != null) await _switchTo(saved);
+  }
+
+  /// Shows a new version of the document in place of this one.
+  Future<void> _switchTo(LibraryItem item) async {
+    if (!mounted) return;
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => ReaderScreen(item: saved, library: widget.library),
+        builder: (_) => ReaderScreen(item: item, library: widget.library),
       ),
     );
   }
@@ -198,6 +219,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
         backgroundColor: colors.canvas,
         pagePaintCallbacks: [_searcher.pageTextMatchPaintCallback],
         onPageChanged: _onPageChanged,
+        onGeneralTap: (context, controller, details) {
+          if (details.type == PdfViewerGeneralTapType.tap) {
+            unawaited(showNoteAt(context, controller, details.documentPosition));
+          }
+          // The viewer still handles the tap itself, for example to end a text selection.
+          return false;
+        },
         onViewerReady: (document, _) => setState(() => _document = document),
         errorBannerBuilder: (context, error, _, _) => ColoredBox(
           color: colors.canvas,
@@ -273,6 +301,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
           tooltip: l10n.searchDocument,
           onPressed: document == null ? null : _openSearch,
           icon: const Icon(Icons.search),
+        ),
+        IconButton(
+          tooltip: l10n.markUp,
+          onPressed: document == null ? null : () => unawaited(_markUp(l10n)),
+          icon: const Icon(Icons.edit_outlined),
         ),
         PopupMenuButton<_ReaderAction>(
           tooltip: l10n.moreOptions,

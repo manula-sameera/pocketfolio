@@ -4,6 +4,10 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | Highlights, drawings and notes are saved as standard PDF annotations, on a screen of their own | Other PDF apps can show, edit and remove them. A separate screen keeps drawing apart from scrolling and text selection |
+| 2026-12-25 | With a marking tool chosen, one finger marks and two fingers move or zoom the page | One finger cannot do both, and this is how other apps work |
+| 2026-12-25 | Saving marks replaces the app's own copy of the document. On desktop, where the app opens the user's own file, it makes a new PDF instead | A user's own file is never changed |
+| 2026-12-25 | Marks are added at the end of a signed file. Other files are written afresh | Existing signatures cover the earlier part, and removed marks do not stay hidden in other files |
 | 2026-12-25 | The edge search also prefers clearer lines | On a wooden table a faint line in the wood just outside the page was sometimes chosen. Results on the generated photos stay the same, 136 and 134 of 150. On pictures without a page it now draws an edge on 25 of 50, still never certain |
 | 2026-12-25 | On Android, photos are taken inside the app with a live view and automatic capture. Replaces opening the phone's camera app | Manula asked for it after testing on a phone. The app now needs the camera permission, and asks for it when the camera is first opened |
 | 2026-12-25 | The camera uses a small part written in Kotlin on Google's CameraX, not the `camera` Flutter package | At full photo size the package also streams full-size frames, which is too much for a Samsung A30. It also adds microphone and storage permissions |

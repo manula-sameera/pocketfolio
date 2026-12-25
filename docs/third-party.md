@@ -12,7 +12,8 @@ Components marked "In the app" are included. Some others are used in the prototy
 | [ffi](https://pub.dev/packages/ffi) 2.2.0 | Memory helpers for native calls | BSD 3-Clause | Licence file checked |
 | [pdfium_dart](https://pub.dev/packages/pdfium_dart) 0.4.5 | Calling PDFium from Dart | MIT | In the app, already part of pdfrx. Licence file checked |
 | [image_picker](https://pub.dev/packages/image_picker) 1.2.4 | Choosing photos | BSD 3-Clause and Apache 2.0 | In the app. Licence file checked |
-| [CameraX](https://developer.android.com/jetpack/androidx/releases/camera) 1.6.2 (camera2, lifecycle, view) | The camera on Android | Apache 2.0 | In the app, with its licence. The [project's licence file](https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt) is checked. The Android build prints the licence named in each part's own package file |
+| [CameraX](https://developer.android.com/jetpack/androidx/releases/camera) 1.6.2 (camera2, lifecycle, view) | The camera on Android | Apache 2.0 | In the app, with its licence. The [project's licence file](https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt) is checked. Each part's own package file for 1.6.2 also names Apache 2.0, as printed by the Android build |
+| [libyuv](https://chromium.googlesource.com/libyuv/libyuv/), inside CameraX's core part | Picture conversion | BSD 3-Clause | In the app, with its licence. Licence text taken from a [GitHub copy](https://github.com/lemenkov/libyuv/blob/main/LICENSE) of the project |
 | [image](https://pub.dev/packages/image) 4.14.0 | Writing JPEG files | MIT | In the app. Licence file checked |
 | [Tesseract4Android](https://github.com/adaptech-cz/Tesseract4Android) | OCR on Android | Apache 2.0 | Seen on a fork's page |
 | [Tesseract data](https://github.com/tesseract-ocr/tessdata_best) | OCR model | Apache 2.0 | Licence file checked |
