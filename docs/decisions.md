@@ -4,6 +4,7 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | The automatic tests get the language files with Git, not from GitHub's plain file address | That address answered with error 503 twice in one evening and stopped a release |
 | 2026-12-25 | The app looks for a newer release once a day and offers to install it. This can be turned off. Replaces using the internet for optional downloads only | Manula asked for updates from the repository's releases on Android and Windows. No document data is sent |
 | 2026-12-25 | Every pull request that changes the app raises its version, and merging into `main` publishes a release | Manula asked for it, because the app looks for updates. `pubspec.yaml` is the only place that holds the version, and a check enforces it |
 | 2026-12-25 | The app reads a small `update.json` from the newest release, not GitHub's programming interface | That interface allows 60 requests an hour for each internet address, and mobile networks share addresses between many phones |

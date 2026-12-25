@@ -55,10 +55,11 @@ jobs:
             -DCMAKE_LIBRARY_OUTPUT_DIRECTORY=${{ github.workspace }}/build/libraries
           cmake --build build/native
           mkdir build/languages
-          source=$(grep -ohE "https://raw[^']+" lib/downloads/catalog.dart)
+          # Git is used because GitHub's plain file address sometimes answers with error 503.
+          source=$(grep -ohE '[0-9a-f]{40}/[^/'"'"']+' lib/downloads/catalog.dart)
+          git fetch --quiet --depth 1 origin "${source%%/*}"
           for language in sin eng; do
-            curl -sSfL -o build/languages/$language.traineddata \
-              "$source/$language.traineddata"
+            git show "${source/\//:}/$language.traineddata" > build/languages/$language.traineddata
           done
       - run: flutter test
         env:
