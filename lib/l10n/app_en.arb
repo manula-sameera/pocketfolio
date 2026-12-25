@@ -183,6 +183,7 @@
   "onlyPage": "Only page {page}",
   "@onlyPage": {"placeholders": {"page": {"type": "int"}}},
   "languagesOnPage": "Languages on the page",
+  "languagesHint": "Choose only the languages that are there. An extra language causes more mistakes.",
   "downloadOnce": "The download is {size}, and you need it only once. Reading happens on your device, and your document is never uploaded.",
   "@downloadOnce": {"placeholders": {"size": {"type": "String"}}},
   "readingIsPrivate": "Reading happens on your device, and your document is never uploaded.",

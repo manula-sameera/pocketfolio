@@ -99,7 +99,13 @@ class _ReadTextSheetState extends State<ReadTextSheet> {
                   selected: {_allPages},
                   onSelectionChanged: _waiting ? null : (value) => setState(() => _allPages = value.single),
                 ),
-              heading(l10n.languagesOnPage),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  heading(l10n.languagesOnPage),
+                  Text(l10n.languagesHint, style: TextStyle(fontSize: 14.5, color: colors.muted)),
+                ],
+              ),
               Row(
                 spacing: 10,
                 children: [
