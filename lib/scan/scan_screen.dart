@@ -4,12 +4,14 @@ import 'dart:io';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../engine/page_image.dart';
 import '../l10n/app_localizations.dart';
 import '../library/library_store.dart';
 import '../theme.dart';
 import '../widgets/name_dialog.dart';
+import 'camera_screen.dart';
 import 'crop_screen.dart';
+import 'look_chips.dart';
+import 'page_preview_screen.dart';
 import 'photo_source.dart' as photos;
 import 'scan_session.dart';
 
@@ -57,15 +59,13 @@ class _ScanScreenState extends State<ScanScreen> {
 
   Future<void> _takePhoto() async {
     final l10n = AppLocalizations.of(context);
-    final String? path;
     try {
-      path = await photos.takePhoto();
+      if (!await requestCamera()) return _message(l10n.cameraNotAllowed);
     } on Exception {
       return _message(l10n.cameraUnavailable);
     }
-    if (path == null) return;
-    final added = await _add([path]);
-    if (added.isNotEmpty && mounted) await _adjust(added.single);
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CameraScreen(session: _session)));
   }
 
   Future<void> _chooseImages() async => _add(await photos.chooseImages());
@@ -85,14 +85,15 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   Future<void> _adjust(ScanPage page) async {
-    final corners = await Navigator.of(context).push(
-      MaterialPageRoute<PageCorners>(
-        builder: (_) =>
-            CropScreen(engine: _session.engine, photoPath: _session.photoPath(page), corners: page.edit.corners),
-      ),
-    );
+    final corners = await showCropScreen(context, _session, page);
     if (corners != null) await _session.edit(page, page.edit.copyWith(corners: corners));
   }
+
+  Future<void> _preview(ScanPage page) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => PagePreviewScreen(session: _session, first: page),
+    ),
+  );
 
   Future<void> _act(ScanPage page, _PageAction action) async {
     final index = _session.pages.indexOf(page);
@@ -250,22 +251,10 @@ class _ScanScreenState extends State<ScanScreen> {
             children: [
               Text(l10n.pageLook, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final (look, name) in [
-                    (ScanLook.colour, l10n.lookColour),
-                    (ScanLook.grey, l10n.lookGrey),
-                    (ScanLook.blackAndWhite, l10n.lookBlackAndWhite),
-                    (ScanLook.original, l10n.lookOriginal),
-                  ])
-                    ChoiceChip(
-                      label: Text(name),
-                      selected: _session.look == look,
-                      onSelected: (_) => unawaited(_session.setLook(look)),
-                    ),
-                ],
+              LookChips(
+                // No style is marked when single pages were given their own.
+                selected: pages.every((page) => page.edit.look == _session.look) ? _session.look : null,
+                onSelected: (look) => unawaited(_session.setLook(look)),
               ),
               if (pages.length > 1) ...[const SizedBox(height: 8), Text(l10n.dragPagesHint)],
             ],
@@ -330,7 +319,7 @@ class _ScanScreenState extends State<ScanScreen> {
                     child: Material(color: Colors.transparent, child: picture),
                   ),
                   childWhenDragging: Opacity(opacity: 0.3, child: picture),
-                  child: InkWell(onTap: () => _act(page, _PageAction.adjust), child: picture),
+                  child: InkWell(onTap: () => _preview(page), child: picture),
                 ),
               ),
             ),

@@ -1,6 +1,6 @@
 # UI design
 
-**Status:** all screens listed here were accepted by Manula on 25 December 2026, with the dark background changed to `#191919`. The library, reader, locked-file and settings screens are built. Scanning works through the phone's camera app and a corner editor. The page editor is built, with buttons for moving pages far as well as dragging. The live camera screen in the design is not built yet. The app shows only features that work, so navigation has Library and Settings until the others are built.
+**Status:** all screens listed here were accepted by Manula on 25 December 2026, with the dark background changed to `#191919`. The library, reader, locked-file and settings screens are built. Scanning has the live camera with automatic capture, a large preview and a corner editor. The preview is an addition that Manula asked for after testing. The page editor is built, with buttons for moving pages far as well as dragging. The app shows only features that work, so navigation has Library and Settings until the others are built.
 
 Design canvas: https://claude.ai/artifact/1i2rXZxMC9zcKqTy19QvSA (private until it is shared)
 

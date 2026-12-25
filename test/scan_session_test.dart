@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:pocketfolio/engine/page_finder.dart';
 import 'package:pocketfolio/engine/page_image.dart';
 import 'package:pocketfolio/engine/scan_engine.dart';
 import 'package:pocketfolio/scan/scan_session.dart';
@@ -14,10 +15,10 @@ class FakeEngine extends ScanEngine {
   List<String> written = [];
 
   @override
-  Future<PageCorners?> detect(String path) async {
+  Future<FoundPage?> detect(String path) async {
     final text = await File(path).readAsString();
     if (text == 'bad') throw const FormatException();
-    return text == 'plain' ? null : found;
+    return text == 'plain' ? null : (corners: found, certain: text != 'doubtful');
   }
 
   @override
@@ -65,6 +66,21 @@ void main() {
     final session = await open();
     expect((await add(session, 'page')).edit.corners, found);
     expect((await add(session, 'plain')).edit.corners, wholePhoto);
+    await session.writePdf();
+  });
+
+  test('trusts the camera view when the photo gives no certain answer', () async {
+    final session = await open();
+    const seen = [Corner(0.2, 0.2), Corner(0.8, 0.2), Corner(0.8, 0.8), Corner(0.2, 0.8)];
+    Future<PageCorners> addSeen(String text) async {
+      final file = await File(p.join(root.path, text)).writeAsString(text);
+      return (await session.addPhoto(file.path, seen: seen)).edit.corners;
+    }
+
+    expect(await addSeen('page'), found);
+    expect(await addSeen('doubtful'), seen);
+    expect(await addSeen('plain'), seen);
+    expect((await add(session, 'doubtful')).edit.corners, found);
     await session.writePdf();
   });
 

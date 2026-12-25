@@ -8,6 +8,16 @@ import '../engine/page_image.dart';
 import '../engine/scan_engine.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
+import 'scan_session.dart';
+
+/// Lets the user move the corners of [page]. Returns null if they cancel.
+Future<PageCorners?> showCropScreen(BuildContext context, ScanSession session, ScanPage page) =>
+    Navigator.of(context).push(
+      MaterialPageRoute<PageCorners>(
+        builder: (_) =>
+            CropScreen(engine: session.engine, photoPath: session.photoPath(page), corners: page.edit.corners),
+      ),
+    );
 
 /// Lets the user move the four corners of the page. Returns the new corners, or null if nothing should change.
 class CropScreen extends StatefulWidget {
@@ -53,7 +63,7 @@ class _CropScreenState extends State<CropScreen> {
     final found = await widget.engine.detect(widget.photoPath);
     if (!mounted) return;
     if (found != null) {
-      setState(() => _corners = found);
+      setState(() => _corners = found.corners);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }

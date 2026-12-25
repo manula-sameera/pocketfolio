@@ -58,6 +58,9 @@ jobs:
             -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
       - run: flutter pub get --enforce-lockfile
       - run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
+      - name: Show the camera library's licence
+        run: |
+          find ~/.gradle/caches -name "camera-*.pom" -print -exec grep -A1 "<license>" {} \;
       - name: Check permissions, page alignment and size
         run: |
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)

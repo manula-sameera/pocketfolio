@@ -18,6 +18,11 @@ Future<void> main(List<String> arguments) async {
     yield LicenseEntryWithLineBreaks([
       'Hanken Grotesk',
     ], await rootBundle.loadString('assets/licenses/HankenGrotesk-OFL.txt'));
+    if (Platform.isAndroid) {
+      yield LicenseEntryWithLineBreaks([
+        'AndroidX CameraX',
+      ], await rootBundle.loadString('assets/licenses/AndroidX-Apache-2.0.txt'));
+    }
   });
   final directory = await getApplicationSupportDirectory();
   final library = LibraryStore(directory: directory, copyFiles: Platform.isAndroid || Platform.isIOS);

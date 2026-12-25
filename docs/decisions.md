@@ -4,6 +4,11 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | On Android, photos are taken inside the app with a live view and automatic capture. Replaces opening the phone's camera app | Manula asked for it after testing on a phone. The app now needs the camera permission, and asks for it when the camera is first opened |
+| 2026-12-25 | The camera uses a small part written in Kotlin on Google's CameraX, not the `camera` Flutter package | At full photo size the package also streams full-size frames, which is too much for a Samsung A30. It also adds microphone and storage permissions |
+| 2026-12-25 | A photo is taken automatically only when the page is certain and still for about a second | On 50 test pictures without a page the search drew an edge on 24, but was certain on none. The button always works |
+| 2026-12-25 | Page edges are found from straight lines. Replaces the search by brightness alone | On a phone the old search found one page and then no more. On 150 generated photos with varied tables and light it was right on 60, and the new one on 136. On 150 others, not used for tuning, it was right on 134. Real photos are still to be checked |
+| 2026-12-25 | A page can have its own style, set in a large preview | Manula asked to see the result large before saving |
 | 2026-12-25 | The page editor always saves a new PDF and never changes the original | A mistake cannot damage the user's file |
 | 2026-12-25 | Page changes call PDFium directly, not through pdfrx | pdfrx 3.8.2 saves the wrong pages when pages of an open file are reordered or removed. `test/pdf_pages_test.dart` covers this |
 | 2026-12-25 | When pages are left out, the rest are copied to a fresh file | Deleted pages could stay hidden inside a changed copy. The fresh file has no bookmarks, form logic or password, and the app says so for locked files |

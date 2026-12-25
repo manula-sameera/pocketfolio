@@ -18,7 +18,7 @@ The interface never calls an engine directly, with one exception: the reader use
 | Folder | Contents |
 | --- | --- |
 | `lib/library/` | The list of recent files, saved as `library.json` in the app's own folder, and its screen |
-| `lib/scan/` | The scan in progress, its pages and the corner editor |
+| `lib/scan/` | The scan in progress, the live camera, the large preview and the corner editor. `steady_page.dart` decides when to take a photo |
 | `lib/reader/` | Viewer, search, page thumbnails and password prompt |
 | `lib/pages/` | The page editor: reorder, turn, remove, add and split off pages |
 | `lib/widgets/` | Dialogs used by more than one screen |
@@ -34,7 +34,8 @@ The interface never calls an engine directly, with one exception: the reader use
 | Page changes, annotations, forms, new text | PDFium called directly | pdfrx's page does not list these features |
 | Sinhala shaping | HarfBuzz | PDFium does not shape text, and [its developers point to HarfBuzz](https://groups.google.com/g/pdfium/c/pwtg4PBZekU) |
 | New Sinhala text | PDFium [custom font map](https://pdfium.googlesource.com/pdfium/+/refs/heads/chromium/6277%5E%21), with one glyph per letter cluster | Works in prototype 2. See [sinhala-pdf.md](sinhala-pdf.md) |
-| Page edge detection and cleanup | Own Dart code in `lib/engine/page_image.dart` | Finds paper that is lighter than its background. When it finds none, the user drags the corners. Google's scanner needs Google Play services, so it cannot serve Windows or web |
+| Page edge detection and cleanup | Own Dart code in `lib/engine/page_finder.dart` and `page_image.dart` | Finds the four straight lines that best frame a sheet, and says whether it is certain. When it is wrong or finds none, the user drags the corners. Google's scanner needs Google Play services, so it cannot serve Windows or web |
+| Camera on Android | `ScanCamera.kt`, on CameraX | Shows the live view, sends small brightness-only frames to Dart one at a time, and takes full-size photos. All three have the same 4:3 shape, so edges seen in a frame fit the photo |
 | OCR | See [ocr.md](ocr.md) | |
 
 ## Responsive layout

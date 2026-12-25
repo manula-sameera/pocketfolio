@@ -3,11 +3,8 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 
-/// Only phones have a camera app that the scanner can open.
-bool get hasCamera => Platform.isAndroid || Platform.isIOS;
-
-/// Opens the phone's camera app. Returns null if no photo was taken.
-Future<String?> takePhoto() async => (await ImagePicker().pickImage(source: ImageSource.camera))?.path;
+/// The in-app camera is written for Android only.
+bool get hasCamera => Platform.isAndroid;
 
 Future<List<String>> chooseImages() async {
   if (hasCamera) return [for (final image in await ImagePicker().pickMultiImage()) image.path];
@@ -18,7 +15,7 @@ Future<List<String>> chooseImages() async {
   return [for (final file in files) ?file.path];
 }
 
-/// Photos taken while Android had closed the app to free memory.
+/// Photos chosen while Android had closed the app to free memory.
 Future<List<String>> lostPhotos() async {
   if (!Platform.isAndroid) return const [];
   final lost = await ImagePicker().retrieveLostData();

@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:pdfrx/pdfrx.dart';
 
+import 'page_finder.dart';
 import 'page_image.dart';
 
 /// Longest side of a page kept for the PDF. This is about 275 dots per inch on A4.
@@ -33,9 +34,9 @@ class ScanEngine {
   }
 
   /// The page's corners, or null when no page stands out.
-  Future<PageCorners?> detect(String path) async {
+  Future<FoundPage?> detect(String path) async {
     final photo = await _pixels(path, 960);
-    return Isolate.run(() => findPage(photo));
+    return Isolate.run(() => findPageWithDoubt(photo));
   }
 
   /// Writes the finished page to [target] as a JPEG and returns its size in pixels.

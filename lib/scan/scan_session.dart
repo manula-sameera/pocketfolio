@@ -100,11 +100,14 @@ class ScanSession extends ChangeNotifier {
   }
 
   /// Adds a photo as the last page and finds its edges. Throws if it is not a picture that can be read.
-  Future<ScanPage> addPhoto(String path) async {
+  ///
+  /// [seen] is where the camera view showed the page. It is used when the photo itself gives no certain answer.
+  Future<ScanPage> addPhoto(String path, {PageCorners? seen}) async {
     final page = ScanPage._('page-${_nextId++}', PageEdit(corners: wholePhoto, look: _look));
     final photo = await File(path).copy(photoPath(page));
     try {
-      final corners = await engine.detect(photo.path);
+      final found = await engine.detect(photo.path);
+      final corners = found == null || !found.certain ? seen ?? found?.corners : found.corners;
       if (corners != null) page.edit = page.edit.copyWith(corners: corners);
     } on Object {
       await photo.delete();
