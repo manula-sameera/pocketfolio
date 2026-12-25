@@ -14,6 +14,7 @@ PocketFolio is built with Flutter. Android is released first, then Windows, then
 | [Decisions](docs/decisions.md) | What was decided, when and why |
 | [Architecture](docs/architecture.md) | How the parts fit together on each platform |
 | [UI design](docs/design.md) | Design link, screens and style |
+| [Reading text](docs/reading-text.md) | How the app reads scans and makes PDFs searchable |
 | [OCR](docs/ocr.md) | Model options, test method and results |
 | [Sinhala text in PDFs](docs/sinhala-pdf.md) | How Sinhala is written so that it displays, copies and searches correctly |
 | [Third-party components](docs/third-party.md) | Licence of every library, model, font and data set |

@@ -1,0 +1,48 @@
+# Reading text from scans
+
+How the app turns pictures of pages into text that can be searched and copied. Accuracy is measured in [ocr.md](ocr.md).
+
+## Steps
+
+1. The user chooses **Read text** in the reader's menu, then the languages and the pages. Missing language files are downloaded first.
+2. `lib/ocr/reading_job.dart` opens the PDF and goes through it one page at a time. A page that already has text is left alone.
+3. The page is drawn at 300 dots per inch, or less if it would have over 12 million pixels. Marks and form fields are left out.
+4. Shadows and uneven light are removed with the scanner's grey page style. Without this, Tesseract missed the left half of a test photo.
+5. Tesseract reads the page away from the main thread, with progress and a stop button.
+6. The user reads, copies and corrects the lines. Words that Tesseract is unsure of (under 70 of 100) are underlined.
+7. **Save text in the PDF** adds the words as invisible text over the picture.
+
+## Engine
+
+The rest of the app sees only `TextReader` in `lib/ocr/text_reader.dart`, so a trained or larger model can take Tesseract's place.
+
+`native/ocr/` builds Tesseract and Leptonica as one small library, about 2.3 MB on Linux. It leaves out Tesseract's old engine, its tools and all image formats. The build downloads the sources at exact versions and checks their SHA-256 values. The interface is four functions in `pocketfolio_ocr.h`.
+
+Tesseract runs with page setting 4, one column of text in mixed sizes. On our test pages this kept list numbers with their lines, and still read two columns separately. The automatic setting (3) split the numbers off. This will be compared with the results on real pages.
+
+Tesseract adds an invisible joiner (U+200C) after some Sinhala words. The app removes it.
+
+## Invisible text
+
+`lib/engine/pdf_text_layer.dart` writes the text with PDFium.
+
+- The font is Tesseract's own empty font of 572 bytes. Its one glyph draws nothing.
+- Each letter with its signs has one code, as in [sinhala-pdf.md](sinhala-pdf.md), so no viewer can change the order of Sinhala signs.
+- Words of one line share a height and a straight baseline that follows the line's slope. Otherwise viewers take them for separate lines.
+- On a page that is turned by 270 degrees, each line is one piece of text, because PDFium would copy every word as its own line. Words on such pages can be selected a little beside their place.
+- A signed file gets the text added at its end, so the signed part does not change. The signature will show that the file was changed later.
+
+## Search
+
+The app's search ignores letter case, line breaks and invisible joiners, so "ශ්‍රී" is found however it was typed.
+
+## Tests
+
+`test/ocr_test.dart` reads a two-column English and Sinhala page with the real engine. It needs the built library and the language files:
+
+```
+cmake -S native/ocr -B build/ocr -DCMAKE_BUILD_TYPE=Release && cmake --build build/ocr
+POCKETFOLIO_OCR_LIBRARY=build/ocr/libpocketfolio_ocr.so POCKETFOLIO_LANGUAGES=<folder> flutter test test/ocr_test.dart
+```
+
+Without these variables the real readings are skipped. GitHub Actions always runs them. The page picture is our own work.

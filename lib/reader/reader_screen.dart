@@ -6,23 +6,30 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../downloads/download_store.dart';
 import '../l10n/app_localizations.dart';
 import '../library/library_store.dart';
 import '../engine/pdf_pages.dart';
 import '../markup/markup_screen.dart';
 import '../markup/page_place.dart';
+import '../ocr/read_text_screen.dart';
+import '../ocr/read_text_sheet.dart';
+import '../ocr/reading_job.dart';
+import '../ocr/tesseract_reader.dart';
 import '../pages/page_editor_screen.dart';
 import '../theme.dart';
 import '../widgets/page_number_dialog.dart';
 import '../widgets/password_dialog.dart';
+import 'search_pattern.dart';
 
-enum _ReaderAction { editPages, saveCopy }
+enum _ReaderAction { readText, editPages, saveCopy }
 
 class ReaderScreen extends StatefulWidget {
-  const ReaderScreen({super.key, required this.item, required this.library});
+  const ReaderScreen({super.key, required this.item, required this.library, required this.downloads});
 
   final LibraryItem item;
   final LibraryStore library;
+  final DownloadStore downloads;
 
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
@@ -146,12 +153,46 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (saved != null) await _switchTo(saved);
   }
 
+  Future<void> _readText(AppLocalizations l10n) async {
+    final permissions = _document?.permissions;
+    const mayChangeContents = 8;
+    if (permissions != null && !(permissions.allowsCopying && permissions.permissions & mayChangeContents != 0)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.textProtected)));
+      return;
+    }
+    final page = _page.value;
+    final choice = await showModalBottomSheet<ReadingChoice>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => ReadTextSheet(downloads: widget.downloads, page: page, pageCount: _document!.pages.length),
+    );
+    if (choice == null || !mounted) return;
+    final saved = await Navigator.of(context).push(
+      MaterialPageRoute<LibraryItem>(
+        builder: (_) => ReadTextScreen(
+          item: widget.item,
+          library: widget.library,
+          job: ReadingJob(
+            source: PageSource(widget.item.path, password: _password),
+            openReader: () => TesseractReader.open(widget.downloads.directory.path, [
+              for (final language in choice.languages) language.id,
+            ]),
+            onlyPage: choice.allPages ? null : page,
+          ),
+        ),
+      ),
+    );
+    if (saved != null) await _switchTo(saved);
+  }
+
   /// Shows a new version of the document in place of this one.
   Future<void> _switchTo(LibraryItem item) async {
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => ReaderScreen(item: item, library: widget.library),
+        builder: (_) => ReaderScreen(item: item, library: widget.library, downloads: widget.downloads),
       ),
     );
   }
@@ -311,10 +352,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
           tooltip: l10n.moreOptions,
           enabled: document != null,
           onSelected: (action) => switch (action) {
+            _ReaderAction.readText => unawaited(_readText(l10n)),
             _ReaderAction.editPages => unawaited(_editPages(l10n)),
             _ReaderAction.saveCopy => unawaited(_saveCopy(l10n)),
           },
           itemBuilder: (context) => [
+            PopupMenuItem(value: _ReaderAction.readText, child: Text(l10n.readText)),
             PopupMenuItem(value: _ReaderAction.editPages, child: Text(l10n.editPages)),
             PopupMenuItem(value: _ReaderAction.saveCopy, child: Text(l10n.saveCopy)),
           ],
@@ -346,7 +389,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
         ),
-        onChanged: (text) => text.isEmpty ? _searcher.resetTextSearch() : _searcher.startTextSearch(text),
+        onChanged: (text) =>
+            text.trim().isEmpty ? _searcher.resetTextSearch() : _searcher.startTextSearch(searchPattern(text)),
         onSubmitted: (_) {
           if (total > 0) unawaited(_searcher.goToNextMatch());
           _searchFocus.requestFocus();

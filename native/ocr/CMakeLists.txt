@@ -39,6 +39,8 @@ if(NOT MSVC)
   add_compile_options(-O2 -ffunction-sections -fdata-sections -w)
 else()
   add_compile_options(/utf-8 /w /MP /Gy)
+  # Flutter's runner turns these on, but Tesseract calls the plain versions of Windows functions.
+  remove_definitions(-DUNICODE -D_UNICODE)
   add_compile_definitions(_CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_DEPRECATE _USE_MATH_DEFINES NOMINMAX)
 endif()
 

@@ -6,8 +6,12 @@
 
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -18,11 +22,21 @@ struct Watch {
 
 bool cancelled(void* data, int) { return *static_cast<Watch*>(data)->cancel != 0; }
 
+// Tesseract's own reader fails on Windows when a folder name has letters outside the system's code page.
+bool read_file(const char* name, std::vector<char>* data) {
+  std::ifstream file(std::filesystem::u8path(name), std::ios::binary);
+  if (!file) return false;
+  data->assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+  return !data->empty();
+}
+
 }  // namespace
 
 PF_OCR_API void* pf_ocr_open(const char* folder, const char* languages) {
   auto engine = std::make_unique<tesseract::TessBaseAPI>();
-  if (engine->Init(folder, languages, tesseract::OEM_LSTM_ONLY) != 0) return nullptr;
+  if (engine->Init(folder, 0, languages, tesseract::OEM_LSTM_ONLY, nullptr, 0, nullptr, nullptr, false, read_file) != 0) {
+    return nullptr;
+  }
   // Messages about single pages would only fill the phone's log.
 #if defined(_WIN32)
   engine->SetVariable("debug_file", "nul");
