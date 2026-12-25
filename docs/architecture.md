@@ -20,7 +20,7 @@ The interface never calls an engine directly. This matters for the web: Android 
 | Viewing and page changes | pdfrx | Android, iOS, Windows, macOS, Linux and web |
 | Annotations, forms, new text | PDFium called directly | pdfrx's page does not list these features |
 | Sinhala shaping | HarfBuzz | PDFium does not shape text, and [its developers point to HarfBuzz](https://groups.google.com/g/pdfium/c/pwtg4PBZekU) |
-| New Sinhala text | PDFium [custom font map](https://pdfium.googlesource.com/pdfium/+/refs/heads/chromium/6277%5E%21) | Tested in prototype 2 |
+| New Sinhala text | PDFium [custom font map](https://pdfium.googlesource.com/pdfium/+/refs/heads/chromium/6277%5E%21), with one glyph per letter cluster | Works in prototype 2. See [sinhala-pdf.md](sinhala-pdf.md) |
 | Page edge detection and cleanup | OpenCV | Works on every platform. Google's scanner needs Google Play services, so it cannot serve Windows or web |
 | OCR | See [ocr.md](ocr.md) | |
 

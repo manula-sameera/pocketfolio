@@ -1,0 +1,15 @@
+name: sinhala_pdf
+description: Prototype that writes shaped, searchable Sinhala text into PDFs.
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  ffi: ^2.2.0
+  harfbuzz_ffi: 0.5.1
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.31.0
