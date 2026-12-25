@@ -1,7 +1,11 @@
-"""Train the line reader for a fixed time. Writes reader.pt with its characters."""
+"""Train the line reader for a fixed time. Writes reader.pt with its characters.
+
+Progress is kept in reader.pt.progress. Run the same command again to go on after a stop.
+"""
 import argparse
 import json
 import math
+import os
 import random
 import time
 from collections import Counter, defaultdict
@@ -94,10 +98,11 @@ def batches(rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("work/training"))
-    parser.add_argument("--minutes", type=float, default=140)
+    parser.add_argument("--minutes", type=float, default=100)
     parser.add_argument("--out", type=Path, default=Path("work/reader.pt"))
     args = parser.parse_args()
 
+    torch.set_num_threads(os.cpu_count())  # PyTorch counts only half of them on many servers
     random.seed(0)
     torch.manual_seed(0)
     rows = json.loads((args.data / "lines.json").read_text(encoding="utf-8"))
@@ -127,8 +132,16 @@ def main():
         print(check(average, pixels, held_out, characters), flush=True)
         torch.save({"characters": characters, "weights": average.state_dict()}, args.out)
 
-    start = time.time()
-    for step, part in enumerate(batches(train), 1):
+    progress = args.out.with_name(args.out.name + ".progress")
+    first, start = 1, time.time()
+    if progress.exists():
+        state = torch.load(progress)
+        model.load_state_dict(state["model"])
+        average.load_state_dict(state["average"])
+        optimiser.load_state_dict(state["optimiser"])
+        first, start = state["step"] + 1, start - state["seconds"]
+        random.seed(first)  # so that the same lines do not come first again
+    for step, part in enumerate(batches(train), first):
         done = (time.time() - start) / (args.minutes * 60)
         if done >= 1:
             break
@@ -153,9 +166,15 @@ def main():
                 old.lerp_(new, 1 - keep) if old.is_floating_point() else old.copy_(new)
         if step % 500 == 0:
             print(f"step {step}, loss {loss.item():.3f}, {done:.0%} of the time", flush=True)
+            partial = progress.with_name(progress.name + ".new")
+            torch.save({"model": model.state_dict(), "average": average.state_dict(),
+                        "optimiser": optimiser.state_dict(), "step": step,
+                        "seconds": time.time() - start}, partial)
+            partial.replace(progress)  # a stop while saving leaves the old file whole
         if step % 2000 == 0:
             save()
     save()
+    progress.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

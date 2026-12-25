@@ -24,7 +24,7 @@ from metrics import normalise  # noqa: E402
 from model import HEIGHT  # noqa: E402
 
 # Printed with "Non-commercial distribution". The first two are also test books. The
-# trial of 25 December 2026 still used the others, which were found afterwards. Some
+# first model of 25 December 2026 still used the others, which were found afterwards. Some
 # single library pages (opus-lib) carry the notice too, so that source is left out.
 LEFT_OUT = {
     "suvisi-gunaya", "chathurarya-sathya", "abhidharma-chandrikava", "abhidharma-margaya",

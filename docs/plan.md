@@ -44,7 +44,7 @@ The main screens are designed for phone, tablet and desktop, then reviewed by Ma
 
 ### Prototype 1: Sinhala OCR
 
-Status: measured on 25 December 2026 on 50 real pages. Tesseract had 6.4% character error overall and 2.3% on Acts printed from 2000 on. A small model of our own had 1.5% in a trial. See [the results](ocr.md#results).
+Status: measured on 25 December 2026 on 50 real pages. Tesseract had 6.4% character error overall and 2.3% on Acts printed from 2000 on. A small model of our own has 1.5%. See [the results](ocr.md#results).
 
 Compare the models in [ocr.md](ocr.md) on real pages. The result decides which models are offered as downloads.
 

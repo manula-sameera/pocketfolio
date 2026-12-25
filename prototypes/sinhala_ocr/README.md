@@ -74,7 +74,7 @@ The two LightOnOCR models are read in two steps, because this was the fastest wa
 
    ```
    python3 small_model/lines.py --lines LINES_FOLDER --acts ACTS_TRAINING_FILES
-   python3 small_model/train.py --minutes 140
+   python3 small_model/train.py --minutes 100
    ```
 
 3. Read the test pages and score them as above. Use `scan_clean` or `photo_clean`.

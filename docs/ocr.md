@@ -1,6 +1,6 @@
 # OCR
 
-No ready-made model is small, accurate and complete for Sinhala. Tesseract is good enough for clean modern print and stays the default for now. In a trial, a small model of our own made about a quarter of its errors on scans. A version that can be published is the next step. See [Our own small model](#our-own-small-model).
+No ready-made model is small, accurate and complete for Sinhala. Tesseract is good enough for clean modern print and stays the default for now. A small model of our own makes about a quarter of its errors on scans, in a 6.5 MB download. It is not in the app yet. See [Our own small model](#our-own-small-model).
 
 ## Candidates
 
@@ -98,30 +98,33 @@ The numbers in brackets are 95% intervals. The large models were tested in an 8-
 
 ### Our own small model
 
-A trial on 25 December 2026 trained a small line reader from nothing. Tesseract still finds the lines on the page, and the new model reads them. It took 140 minutes on 4 processor cores and cost nothing.
+On 25 December 2026 a small line reader was trained from nothing. Tesseract still finds the lines on the page, and the new model reads them. Training took 100 minutes on 4 processor cores and cost nothing.
 
-| | Tesseract `sin` | Our trial model |
+| | Tesseract `sin` | Our small model |
 | --- | --- | --- |
-| Character error, 50 scans | 6.4% (4.9 to 7.9) | 1.5% (1.0 to 2.0) |
-| Acts from 2000 to 2015 | 2.3% | 0.5% |
-| Acts from 1981 to 1989 | 14.9% | 1.6% |
-| Books | 5.3% | 1.9% |
+| Character error, 50 scans | 6.4% (4.9 to 7.9) | 1.5% (1.0 to 1.9) |
+| Acts from 2000 to 2015 | 2.3% | 0.4% |
+| Acts from 1981 to 1989 | 14.9% | 1.5% |
+| Books | 5.3% | 2.0% |
 | Word error, 50 scans | 25.8% | 6.6% |
 | Scans with lost lines | 1 | 4 |
-| Character error, 50 simulated photographs after cleanup | 7.6% | 3.9% (2.4 to 5.9) |
-| Simulated photographs with lost lines | 6 | 10 |
-| Download | 1.7 MB | 6.5 MB, or 13.1 MB at full precision. Tesseract is needed as well |
+| Character error, 50 simulated photographs after cleanup | 7.6% | 3.9% (2.4 to 6.0) |
+| Simulated photographs with lost lines | 6 | 11 |
+| Download | 1.7 MB | 6.5 MB. Tesseract is needed as well |
 
 - **It passes the 5% limit** on scans and on simulated photographs, and is about as accurate as the 1.1 GB models.
 - **It loses lines on more pages than Tesseract.** The app should compare the two readings and warn about lines that differ a lot.
+- **It needs the cleanup step.** On photographs without cleanup the error is 8.6%.
 - **It has almost no English letters.** English lines still need Tesseract.
-- Reading took about 1.2 seconds a page on one server core, after about 2 seconds for finding the lines. No phone has been timed.
-- The 6.5 MB file gives nearly the same output as the full one (largest difference 0.03 in a score), but its error on the 50 pages has not been measured.
+- Reading took about 1.1 seconds a page on one server core, after about 2 seconds for finding the lines. No phone has been timed.
+- The 6.5 MB file (`reader-fp16.onnx`) has the same error as the 13.1 MB one at full precision.
 
 No test page was used for training. Two of the three test books were left out completely, and on their 16 pages the error was 1.5%, against 4.2% for Tesseract. Other pages of the third book were used, and other pages of the same Acts may have been. The way that sloping lines are straightened was tuned on the 50 test pages, so the photograph result may be flattering.
 
 #### Rights to the training data
 
-The model learned from the [line set by Path Nirvana](https://huggingface.co/datasets/pathnirvana/sinhala-pali-ocr-lines) and the training part of the [Acts set](https://huggingface.co/datasets/avishadilhara/sinhala-ocr-lk-acts-1010). Both are published under CC BY 4.0.
+The model learned from the [line set by Path Nirvana](https://huggingface.co/datasets/pathnirvana/sinhala-pali-ocr-lines) and the training part of the [Acts set](https://huggingface.co/datasets/avishadilhara/sinhala-ocr-lk-acts-1010). Both are published under CC BY 4.0, so both must be credited wherever the model is offered.
 
-However, some of the scanned books carry a printed notice, "Non-commercial distribution". A check of up to 6 pages from each training book found it in 10 books that the trial had used, and on some of the library pages. **The trial model is therefore for measuring only and must not be published.** `lines.py` now leaves out those 10 books, both test books with the notice, and all library pages. A model trained without them is the one to consider for the app. The check read a sample of pages by OCR, so it can miss a notice.
+Some of the scanned books carry a printed notice, "Non-commercial distribution". A check of up to 6 pages from each training book found it in 10 books and on some of the library pages. `lines.py` leaves out those 10 books, both test books with the notice, and all library pages. The check read a sample of pages by OCR, so it can miss a notice.
+
+A first model had been trained before this was found. It had the same error (1.5% and 3.9%) but used the 10 books, so **it must not be published**. In the [score table](../prototypes/sinhala_ocr/results/scores-2026-12-25.md) it is `own-trial`, and the model described here is `own`.
