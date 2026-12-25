@@ -13,6 +13,7 @@ Nothing is included in the app yet. "To confirm" means that the licence file has
 | [Tesseract data](https://github.com/tesseract-ocr/tessdata_best) | OCR model | Apache 2.0 | Licence file checked |
 | [flutter_onnxruntime](https://pub.dev/packages/flutter_onnxruntime) | Running OCR models | MIT | Seen on its package page |
 | [LightOnOCR-2-1B Sinhala](https://huggingface.co/avishadilhara/sinhala-lightonocr-2-1b-Qlora) | Optional OCR model | Apache 2.0 | Seen on its model page. Base model to confirm |
+| Hanken Grotesk | Interface font | OFL 1.1 | To confirm |
 | [Noto Sans Sinhala](https://fontsource.org/fonts/noto-sans-sinhala/about) | Font for new text | OFL 1.1 | Seen on its font page |
 | [pandukabhaya](https://pypi.org/project/pandukabhaya/) | FM Abhaya font mapping | MIT | Seen on its package page |
 | [nkpdfsign](https://pub.dev/packages/nkpdfsign) | Certificate signing, possible | MIT | Seen on its package page |
