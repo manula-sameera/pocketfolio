@@ -87,6 +87,8 @@ For XLSX, detected tables keep their column widths, borders, merged cells, colou
 
 No converter matches every file. Results also depend on whether the reader's computer has the same fonts. To measure this, each exported page is rendered and compared with the PDF page, using a fixed set of 20 sample files. The pass limit is set after prototype 3.
 
+Status: built. The first comparison used 16 files, with LibreOffice in place of Microsoft Office. Results are in [export.md](export.md). Checks in Microsoft Word and Excel and the pass limit are still open.
+
 The converter will be our own code. [pdf2docx](https://docsearch.algolia.com/mcp/docs/repo/artifexsoftware/pdf2docx) is MIT and useful as a reference, but it is no longer actively maintained and needs PyMuPDF, which is not MIT.
 
 ## Small app, optional downloads

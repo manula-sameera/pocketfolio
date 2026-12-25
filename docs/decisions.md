@@ -4,6 +4,13 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | Word files have two layouts, exact and easy to edit. Exact is the first choice | Manula wants exports to look the same as the PDF. No single layout can both match every line and be easy to edit |
+| 2026-12-25 | Our own code writes the Word, Excel, HTML and Markdown files | It controls the place of every line, writes one page at a time and works without the internet |
+| 2026-12-25 | Office fonts replace fonts in the PDF, and only our Sinhala font is put inside files | Fonts in a PDF are usually cut down and may not be copied. Letter spacing makes up for the difference in width |
+| 2026-12-25 | A diagram with labels becomes one picture in the easy layout | Its labels drifted away from its shapes in a test file |
+| 2026-12-25 | Text that cannot be read reliably is exported as a picture | A right picture is better than wrong letters |
+| 2026-12-25 | In Excel only clear numbers become numbers. Dates and numbers with a leading zero stay text | A changed date or phone number is worse than one that is text |
+| 2026-12-25 | "Export" replaces "Save a copy" in the menu | Saving the whole PDF is now one of its formats |
 | 2026-12-25 | The small Sinhala model will be published after a good test on a phone | Manula left the choice to Claude. It makes far fewer errors than Tesseract. A published file cannot be taken back, so the phone test comes first |
 | 2026-12-25 | The small Sinhala model was trained a third time, without one more book. This replaces the second model | A fuller check found "Non-commercial distribution" in that book. The error stayed the same. See [ocr.md](ocr.md#rights-to-the-training-data) |
 | 2026-12-25 | Tesseract 5.4 and later is used with `textord_noise_normratio` set to 6 | With the default, real Sinhala lines are lost without a sign. See [ocr.md](ocr.md#settings-for-tesseract) |

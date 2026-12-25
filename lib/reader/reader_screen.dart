@@ -1,9 +1,8 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 import 'package:pdfrx/pdfrx.dart';
 
 import '../downloads/download_store.dart';
@@ -16,6 +15,7 @@ import '../edit/sign_sheet.dart';
 import '../engine/old_fonts.dart';
 import '../engine/page_items.dart';
 import '../engine/pdf_pages.dart';
+import '../export/export_sheet.dart';
 import '../markup/markup_screen.dart';
 import '../markup/page_place.dart';
 import '../ocr/read_text_screen.dart';
@@ -28,7 +28,7 @@ import '../widgets/page_number_dialog.dart';
 import '../widgets/password_dialog.dart';
 import 'search_pattern.dart';
 
-enum _ReaderAction { fillForm, editText, sign, readText, editPages, saveCopy }
+enum _ReaderAction { fillForm, editText, sign, readText, editPages, export }
 
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({
@@ -313,19 +313,25 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
-  Future<void> _saveCopy(AppLocalizations l10n) async {
-    String? message;
-    try {
-      final saved = await FilePicker.saveFileFromStream(
-        fileName: widget.item.name,
-        data: File(widget.item.path).openRead().map(Uint8List.fromList),
-        mimeType: 'application/pdf',
-      );
-      if (saved != null) message = l10n.copySaved;
-    } on Exception {
-      message = l10n.copyFailed;
+  Future<void> _export(AppLocalizations l10n) async {
+    final document = _document;
+    if (document == null) return;
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => ExportSheet(
+        source: PageSource(widget.item.path, password: _password),
+        name: p.basenameWithoutExtension(widget.item.name),
+        page: _page.value,
+        pageCount: document.pages.length,
+        mayCopy: document.permissions?.allowsCopying ?? true,
+      ),
+    );
+    if (saved ?? false) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.exported)));
     }
-    if (message != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -485,7 +491,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             _ReaderAction.sign => unawaited(_sign(l10n)),
             _ReaderAction.readText => unawaited(_readText(l10n)),
             _ReaderAction.editPages => unawaited(_editPages(l10n)),
-            _ReaderAction.saveCopy => unawaited(_saveCopy(l10n)),
+            _ReaderAction.export => unawaited(_export(l10n)),
           },
           itemBuilder: (context) => [
             if (_form) PopupMenuItem(value: _ReaderAction.fillForm, child: Text(l10n.fillForm)),
@@ -493,7 +499,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             PopupMenuItem(value: _ReaderAction.sign, child: Text(l10n.sign)),
             PopupMenuItem(value: _ReaderAction.readText, child: Text(l10n.readText)),
             PopupMenuItem(value: _ReaderAction.editPages, child: Text(l10n.editPages)),
-            PopupMenuItem(value: _ReaderAction.saveCopy, child: Text(l10n.saveCopy)),
+            PopupMenuItem(value: _ReaderAction.export, child: Text(l10n.export)),
           ],
         ),
         const SizedBox(width: 4),
