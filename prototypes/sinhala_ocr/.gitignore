@@ -1,0 +1,3 @@
+# Test pages and outputs stay out of the repository.
+work/
+__pycache__/

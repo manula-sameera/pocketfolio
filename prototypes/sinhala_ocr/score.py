@@ -1,0 +1,62 @@
+"""Score one or more run folders against the reference text.
+
+A run folder holds one <page id>.txt for each page. It may also hold stats.json with
+the seconds and peak memory of each page. Any OCR engine can be scored this way.
+"""
+import argparse
+import json
+import statistics
+from collections import defaultdict
+from pathlib import Path
+
+from metrics import errors, interval, rate
+
+
+def load_pages(folder):
+    lines = (line for f in sorted(folder.glob("*.jsonl"))
+             for line in f.read_text(encoding="utf-8").splitlines())
+    return [json.loads(line) for line in lines]
+
+
+def score(run, pages, keep_joiners):
+    missing = [p["id"] for p in pages if not (run / f"{p['id']}.txt").exists()]
+    if missing:
+        raise SystemExit(f"{run} has no result for {len(missing)} pages: {missing[:5]}")
+    sets = defaultdict(list)
+    for page in pages:
+        text = (run / f"{page['id']}.txt").read_text(encoding="utf-8")
+        result = errors(page["text"], text, keep_joiners)
+        sets[page["set"]].append(result)
+        sets["all"].append(result)
+    return sets
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("runs", nargs="+", type=Path)
+    parser.add_argument("--pages", type=Path, default=Path("work/pages"))
+    parser.add_argument("--keep-joiners", action="store_true",
+                        help="count a missing or extra joiner as an error")
+    args = parser.parse_args()
+
+    pages = load_pages(args.pages)
+    print("| Run | Set | Pages | Character error | 95% interval | Median page "
+          "| Word error | Seconds a page | Peak MB |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    for run in args.runs:
+        stats_file = run / "stats.json"
+        stats = json.loads(stats_file.read_text()) if stats_file.exists() else {}
+        for name, results in score(run, pages, args.keep_joiners).items():
+            ids = [p["id"] for p in pages if name in ("all", p["set"])]
+            timed = [stats[i] for i in ids if i in stats]
+            seconds = f"{statistics.mean(s['seconds'] for s in timed):.1f}" if timed else "-"
+            memory = max((s["peak_mb"] for s in timed), default="-")
+            low, high = interval(results)
+            median = statistics.median(r["char_edits"] / r["chars"] for r in results)
+            print(f"| {run.name} | {name} | {len(results)} | {rate(results):.2%} "
+                  f"| {low:.2%} to {high:.2%} | {median:.2%} | {rate(results, 'word'):.2%} "
+                  f"| {seconds} | {memory} |")
+
+
+if __name__ == "__main__":
+    main()
