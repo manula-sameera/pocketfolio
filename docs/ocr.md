@@ -87,6 +87,7 @@ The numbers in brackets are 95% intervals. The large models were tested in an 8-
 | Small `tessdata_fast` file | The larger `tessdata_best` file gave no clear gain: 7.2% against 7.4%, at setting 3 |
 | `script/Sinhala` | 7.6%, at setting 3 |
 | Cleanup before reading | Simulated photographs went from 12.2% to 7.6%. Clean scans did not change |
+| `textord_noise_normratio` 6 | Needed from Tesseract 5.4 on. Those versions compare a line's dots with this setting, where 5.3 used `textord_noise_rowratio`, so lines with many small signs are thrown away as dirt. With 5.5.6 one clean page lost half of its lines. The setting brought the 50 scans from 6.95% to 6.27% and did not change photographs |
 | Invisible joiners | Tesseract adds U+200C after many words. The app must remove them, or search and copying break |
 
 ### Limits of this test

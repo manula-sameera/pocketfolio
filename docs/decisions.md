@@ -4,6 +4,7 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | Tesseract 5.4 and later is used with `textord_noise_normratio` set to 6 | With the default, real Sinhala lines are lost without a sign. See [ocr.md](ocr.md#settings-for-tesseract) |
 | 2026-12-25 | The small Sinhala model was trained again without the books marked "Non-commercial distribution" | The error stayed the same: 1.5% on scans, 3.9% on simulated photographs. Its use in the app is not decided yet |
 | 2026-12-25 | The first small Sinhala model is for measuring only and is not published | Ten of its training books are printed with "Non-commercial distribution". A version without them is trained next. See [ocr.md](ocr.md#our-own-small-model) |
 | 2026-12-25 | New text uses one font, Noto Sans Sinhala, in its version with Latin letters. The hinting is left out | It has both scripts, so mixed lines look even. The usual version lacks £, €, • and accented letters. Hinting is only for small old screens and would nearly double the size |
