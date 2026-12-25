@@ -2,7 +2,7 @@
 
 A lightweight PDF reader, scanner and editor with English and Sinhala support. Documents stay on the device.
 
-**Status:** planning and UI design. There is no app code yet.
+**Status:** phase 1 is built and was tried on a phone by Manula. The app can open, read and search PDFs, scan paper into a PDF, highlight, draw and add notes, and reorder, rotate, merge and split pages. The Sinhala PDF writing prototype has passed. Reading text from scans, in English and Sinhala, is being tested. There is no public release yet.
 
 PocketFolio is built with Flutter. Android is released first, then Windows, then a web version.
 
@@ -14,8 +14,23 @@ PocketFolio is built with Flutter. Android is released first, then Windows, then
 | [Decisions](docs/decisions.md) | What was decided, when and why |
 | [Architecture](docs/architecture.md) | How the parts fit together on each platform |
 | [UI design](docs/design.md) | Design link, screens and style |
+| [Reading text](docs/reading-text.md) | How the app reads scans and makes PDFs searchable |
 | [OCR](docs/ocr.md) | Model options, test method and results |
+| [Sinhala text in PDFs](docs/sinhala-pdf.md) | How Sinhala is written so that it displays, copies and searches correctly |
 | [Third-party components](docs/third-party.md) | Licence of every library, model, font and data set |
+
+## Build
+
+Use Flutter 3.50.4.
+
+```
+flutter pub get
+flutter test
+flutter build apk --release --split-per-abi
+flutter build windows --release
+```
+
+GitHub Actions also builds both on every code change. The files are under "Artifacts" on each run.
 
 ## Licence
 
