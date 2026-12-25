@@ -2,7 +2,7 @@
 
 Prototype 2, tested on 25 December 2026. The code is in [prototypes/sinhala_pdf](../prototypes/sinhala_pdf).
 
-**Result:** new Sinhala text displays correctly, copies back exactly and is found by search in Chrome's PDF viewer and in pdf.js, the viewer inside Firefox. The check in Adobe Acrobat Reader is still open, and so is a run on an Android phone.
+**Result:** new Sinhala text displays correctly, copies back exactly and is found by search in Chrome, Firefox and Adobe Acrobat. Prototype 2 passes. A run on an Android phone is still open.
 
 ## Method
 
@@ -24,9 +24,11 @@ The test file has 25 Sinhala words and phrases, and one mixed English and Sinhal
 | Chrome's PDF viewer (Chromium build 1243 from Playwright) | Checked by eye | All 26 lines exact | 6 phrases typed into its find bar, all found |
 | pdf.js 6.5.438 | Matches the reference | All 26 lines exact | All 26 found |
 | Poppler 24.02 (used by Evince and Okular) | Matches the reference | All 26 lines exact | Not tested |
-| Adobe Acrobat Reader | To check | To check | To check |
+| Chrome, Firefox and Adobe Acrobat 2026.001.21691 (64-bit), checked by Manula | Every word correct | A few words, exact | ශ්‍රී ලංකා found |
 
-The reference is the same line drawn by Chromium with the original font. Under 0.01% of dark pixels were more than one pixel away from it. The same comparison reports at least 18% when joined letters are left unjoined, so it does notice errors. Chromium also uses HarfBuzz, so a Sinhala reader should still look at the file once.
+The reference is the same line drawn by Chromium with the original font. Under 0.01% of dark pixels were more than one pixel away from it. The same comparison reports at least 18% when joined letters are left unjoined, so it does notice errors. Chromium also uses HarfBuzz, so Manula's check by eye is the independent one.
+
+Manula also exported the file to Word from Acrobat. The Sinhala text came out correctly, in the Nirmala UI font.
 
 ## What this means for the app
 
@@ -34,6 +36,7 @@ The reference is the same line drawn by Chromium with the original font. Under 0
 - A cluster is selected as a whole. A user cannot select only the vowel sign of a letter.
 - The embedded font is small. The 25 words with their font make a 12 KB PDF. The full font is 90 KB.
 - The compiled HarfBuzz library is 3.3 MB on 64-bit Linux, before compression, with features the app does not need. Trim it if the size target gets tight.
+- For DOCX export, Nirmala UI is a font to consider for Sinhala, since Acrobat chooses it. Prototype 3 should test it.
 
 ## Limits
 

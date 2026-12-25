@@ -48,7 +48,7 @@ Compare the models in [ocr.md](ocr.md) on real pages. The result decides which m
 
 ### Prototype 2: Sinhala text in PDFs
 
-Status: passes in Chrome and pdf.js. Adobe Acrobat Reader is still to be checked. See [sinhala-pdf.md](sinhala-pdf.md).
+Status: passed on 25 December 2026 in Chrome, Firefox and Adobe Acrobat. See [sinhala-pdf.md](sinhala-pdf.md).
 
 1. Shape "ශ්‍රී ලංකා" and 20 harder words with HarfBuzz.
 2. Write them to a PDF with an embedded font and a Unicode map. If copying fails, add the original text as a hidden replacement (ActualText).
