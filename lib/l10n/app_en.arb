@@ -207,6 +207,8 @@
   "@pagesSkipped": {"placeholders": {"count": {"type": "int"}}},
   "textSaveFailed": "The text could not be saved. Check that there is free space and try again.",
   "readingFailed": "The text could not be read.",
+  "oldFontHint": "This document uses an old Sinhala font, so search and copying do not work. The app can read the text from the pages instead.",
+  "notNow": "Not now",
   "about": "About",
   "licences": "Open source licences",
   "version": "Version {version}",

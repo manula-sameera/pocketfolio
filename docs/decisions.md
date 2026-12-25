@@ -4,6 +4,7 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | Pages in old Sinhala fonts are read from their picture, not converted letter by letter | Reading works for every old font. A conversion table is needed for each family |
 | 2026-12-25 | The app has the internet permission from phase 2. Only `lib/downloads/` uses it | Allowed by Manula. Needed for the optional language files |
 | 2026-12-25 | Language files come from Tesseract's own GitHub repository at a fixed commit until Manula decides where to keep them | Our repository is private, so phones cannot download from it. Each file is checked against its SHA-256 value |
 | 2026-12-25 | The app builds Tesseract itself, from `native/ocr/`. Replaces the plan to use Tesseract4Android | One small library for Android, Windows and Linux, without the old engine and image formats |

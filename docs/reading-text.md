@@ -32,6 +32,12 @@ Tesseract adds an invisible joiner (U+200C) after some Sinhala words. The app re
 - On a page that is turned by 270 degrees, each line is one piece of text, because PDFium would copy every word as its own line. Words on such pages can be selected a little beside their place.
 - A signed file gets the text added at its end, so the signed part does not change. The signature will show that the file was changed later.
 
+## Old Sinhala fonts
+
+Fonts from before Unicode, such as FM Abhaya and DL-Manel, store English letters and only draw them as Sinhala. `lib/engine/old_fonts.dart` knows them by name. The reader checks the first three pages and offers to read the text instead. Such pages are read even though they have text.
+
+The old letters stay in the file, so copying a whole page of the saved PDF gives both. Copying from the reading screen gives clean text. Families that are not on the list are not noticed. The list is based on [Luc Devroye's page on Sri Lankan type](https://luc.devroye.org/srilanka.html).
+
 ## Search
 
 The app's search ignores letter case, line breaks and invisible joiners, so "ශ්‍රී" is found however it was typed.

@@ -9,6 +9,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../downloads/download_store.dart';
 import '../l10n/app_localizations.dart';
 import '../library/library_store.dart';
+import '../engine/old_fonts.dart';
 import '../engine/pdf_pages.dart';
 import '../markup/markup_screen.dart';
 import '../markup/page_place.dart';
@@ -46,6 +47,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   PdfDocument? _document;
   Timer? _savePage;
   bool _searching = false;
+  bool _oldFont = false;
   bool _showPages = true;
   int _passwordAttempts = 0;
   String? _password;
@@ -153,6 +155,35 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (saved != null) await _switchTo(saved);
   }
 
+  /// Looks at the first pages only, so that a long document opens just as fast.
+  Future<void> _checkFonts(PdfDocument document) async {
+    try {
+      for (final page in document.pages.take(3)) {
+        if (!mounted) return;
+        if (await usesOldSinhalaFont(document, page)) {
+          if (mounted) setState(() => _oldFont = true);
+          return;
+        }
+      }
+    } on Exception {
+      // The document was closed, or a page is damaged. The hint is not needed then.
+    }
+  }
+
+  Widget _oldFontHint(AppLocalizations l10n) => MaterialBanner(
+    content: Text(l10n.oldFontHint),
+    actions: [
+      TextButton(onPressed: () => setState(() => _oldFont = false), child: Text(l10n.notNow)),
+      TextButton(
+        onPressed: () {
+          setState(() => _oldFont = false);
+          unawaited(_readText(l10n));
+        },
+        child: Text(l10n.readText),
+      ),
+    ],
+  );
+
   Future<void> _readText(AppLocalizations l10n) async {
     final permissions = _document?.permissions;
     const mayChangeContents = 8;
@@ -243,7 +274,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 ),
                 VerticalDivider(color: colors.line),
               ],
-              Expanded(child: _viewer(l10n, colors)),
+              Expanded(
+                child: Column(
+                  children: [
+                    if (_oldFont) _oldFontHint(l10n),
+                    Expanded(child: _viewer(l10n, colors)),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -267,7 +305,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
           // The viewer still handles the tap itself, for example to end a text selection.
           return false;
         },
-        onViewerReady: (document, _) => setState(() => _document = document),
+        onViewerReady: (document, _) {
+          setState(() => _document = document);
+          unawaited(_checkFonts(document));
+        },
         errorBannerBuilder: (context, error, _, _) => ColoredBox(
           color: colors.canvas,
           child: Center(

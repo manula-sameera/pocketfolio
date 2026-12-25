@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../engine/old_fonts.dart';
 import '../engine/pdf_pages.dart';
 import 'page_text.dart';
 import 'text_reader.dart';
@@ -52,7 +53,7 @@ class ReadingJob extends ChangeNotifier {
         _current = i + 1;
         _part = 0;
         _changed();
-        await _read(document.pages[number - 1], reader);
+        await _read(document, document.pages[number - 1], reader);
       }
     } on ReadingStopped {
       // The pages read so far are kept.
@@ -68,9 +69,10 @@ class ReadingJob extends ChangeNotifier {
     }
   }
 
-  Future<void> _read(PdfPage page, TextReader reader) async {
+  Future<void> _read(PdfDocument document, PdfPage page, TextReader reader) async {
     final present = (await page.loadStructuredText()).fullText;
-    if (present.trim().isNotEmpty) {
+    // Text in an old Sinhala font is only a row of English letters, so such a page is read from its picture.
+    if (present.trim().isNotEmpty && !await usesOldSinhalaFont(document, page)) {
       _withText++;
       return;
     }
