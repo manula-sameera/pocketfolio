@@ -21,7 +21,8 @@ The interface never calls an engine directly, with one exception: the reader use
 | `lib/scan/` | The scan in progress, the live camera, the large preview and the corner editor. `steady_page.dart` decides when to take a photo |
 | `lib/reader/` | Viewer, search, page thumbnails and password prompt |
 | `lib/ocr/` | Reads text from pages, shows it for correction and saves it. See [reading-text.md](reading-text.md) |
-| `lib/downloads/` | The list of optional files, the downloader and its screen. The only part that uses the internet |
+| `lib/downloads/` | The list of optional files, the downloader and its screen. This and `lib/updates/` are the only parts that use the internet |
+| `lib/updates/` | Looks for a newer release, downloads it and starts its installation. See [releases.md](releases.md) |
 | `native/ocr/` | Builds Tesseract and Leptonica for all platforms |
 | `native/text/` | Builds HarfBuzz for all platforms, with three functions for shaping text |
 | `lib/edit/` | The screens for new text, covering old text and signing. See [editing.md](editing.md) |

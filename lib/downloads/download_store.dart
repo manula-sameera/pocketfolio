@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import 'catalog.dart';
+import 'checked_download.dart';
 
-/// Optional files, kept in the app's own folder. This is the only part of the app that uses the internet.
+/// Optional files, kept in the app's own folder.
 class DownloadStore extends ChangeNotifier {
   DownloadStore({required this.directory, this.items = const [...readingLanguages, sinhalaModel]});
 
@@ -57,38 +57,25 @@ class DownloadStore extends ChangeNotifier {
 
   Future<bool> _download(DownloadItem item, _Running running) async {
     final part = File('${_file(item).path}.part');
-    final client = running.client;
     try {
-      final request = await client.getUrl(Uri.parse(item.url!));
-      final response = await request.close();
-      if (response.statusCode != HttpStatus.ok) throw HttpException('Status ${response.statusCode}');
-      final out = part.openWrite();
-      var received = 0;
-      try {
-        await out.addStream(
-          response.timeout(const Duration(seconds: 30)).map((bytes) {
-            received += bytes.length;
-            if (received > item.bytes) throw const HttpException('The file is too long');
-            final percent = received * 100 ~/ item.bytes;
-            if (percent != (running.progress * 100).round()) {
-              running.progress = percent / 100;
-              notifyListeners();
-            }
-            return bytes;
-          }),
-        );
-      } finally {
-        await out.close();
-      }
-      if (!await _matches(part, item)) throw const HttpException('The file is not the expected one');
+      await downloadChecked(
+        client: running.client,
+        url: Uri.parse(item.url!),
+        to: part,
+        bytes: item.bytes,
+        sha256: item.sha256,
+        onProgress: (progress) {
+          running.progress = progress;
+          notifyListeners();
+        },
+      );
       await _keep(part, item);
       return true;
     } on Exception {
       if (!running.cancelled) _failed.add(item);
-      if (await part.exists()) await part.delete();
       return false;
     } finally {
-      client.close(force: true);
+      running.client.close(force: true);
     }
   }
 
@@ -122,12 +109,12 @@ class DownloadStore extends ChangeNotifier {
     _failed.remove(item);
   }
 
-  static Future<bool> _matches(File file, DownloadItem item) async =>
-      await file.length() == item.bytes && '${await sha256.bind(file.openRead()).first}' == item.sha256;
+  static Future<bool> _matches(File file, DownloadItem item) =>
+      matchesFile(file, bytes: item.bytes, sha256: item.sha256);
 }
 
 class _Running {
-  final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+  final client = newDownloadClient();
   double progress = 0;
   bool cancelled = false;
   late Future<bool> done;

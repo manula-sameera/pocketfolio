@@ -9,14 +9,31 @@ import 'package:pocketfolio/downloads/download_store.dart';
 import 'package:pocketfolio/library/library_store.dart';
 import 'package:pocketfolio/scan/scan_session.dart';
 import 'package:pocketfolio/settings/settings_store.dart';
+import 'package:pocketfolio/updates/app_version.dart';
+import 'package:pocketfolio/updates/update_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// Has already found an update, or is up to date.
+class _Updates extends UpdateStore {
+  _Updates({required super.directory, required super.settings, this.found})
+    : super(currentVersion: const AppVersion(0, 1, 2), target: 'android-arm64-v8a', install: (_) async {});
+
+  final AppUpdate? found;
+
+  @override
+  AppUpdate? get update => found;
+  @override
+  UpdateStatus get status => found == null ? UpdateStatus.upToDate : UpdateStatus.available;
+  @override
+  Future<bool> check() async => found != null;
+}
 
 void main() {
   late Directory root;
   setUp(() => root = Directory.systemTemp.createTempSync('pocketfolio'));
   tearDown(() => root.deleteSync(recursive: true));
 
-  Future<void> start(WidgetTester tester, Size size, List<String> names) async {
+  Future<void> start(WidgetTester tester, Size size, List<String> names, {AppUpdate? update}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -42,7 +59,15 @@ void main() {
       await downloads.load();
       return SettingsStore(await SharedPreferences.getInstance());
     });
-    await tester.pumpWidget(PocketFolioApp(library: library, scan: scan, downloads: downloads, settings: settings!));
+    await tester.pumpWidget(
+      PocketFolioApp(
+        library: library,
+        scan: scan,
+        downloads: downloads,
+        settings: settings!,
+        updates: _Updates(directory: root, settings: settings, found: update),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -100,5 +125,37 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('Invoice.pdf'), findsOneWidget);
+  });
+
+  final update = AppUpdate(
+    version: const AppVersion(0, 2, 0),
+    url: Uri.parse('https://example.com'),
+    bytes: 25300000,
+    sha256: '',
+  );
+  for (final width in [320.0, 1366.0]) {
+    testWidgets('offers an update once at $width wide', (tester) async {
+      await start(tester, Size(width, 700), [], update: update);
+      expect(find.text('Version 0.2.0 is available (25.3 MB). You have version 0.1.2.'), findsOneWidget);
+      await tester.tap(find.text('Later'));
+      await tester.pumpAndSettle();
+      expect(find.text('Update available'), findsNothing);
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      final row = find.text('Check for updates');
+      await tester.scrollUntilVisible(row, 100, scrollable: find.byType(Scrollable).last);
+      expect(find.text('Version 0.2.0 is available.'), findsOneWidget);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.text('Update available'), findsOneWidget);
+    });
+  }
+
+  testWidgets('says when there is no update', (tester) async {
+    await start(tester, const Size(360, 700), []);
+    expect(find.text('Update available'), findsNothing);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('You have the latest version.'), findsOneWidget);
   });
 }

@@ -2,14 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
+import '../updates/update_settings.dart';
+import '../updates/update_store.dart';
 import 'settings_store.dart';
 
-const appVersion = '0.1.0';
-
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.settings});
+  const SettingsScreen({super.key, required this.settings, required this.updates});
 
   final SettingsStore settings;
+  final UpdateStore updates;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +47,7 @@ class SettingsScreen extends StatelessWidget {
                   onSelectionChanged: (value) => settings.setThemeMode(value.single),
                 ),
               ),
+              if (updates.supported) ...[heading(l10n.updates), UpdateSettings(settings: settings, updates: updates)],
               heading(l10n.privacy),
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -53,14 +55,17 @@ class SettingsScreen extends StatelessWidget {
                 subtitle: Text(l10n.privacyBody),
               ),
               heading(l10n.about),
-              ListTile(contentPadding: EdgeInsets.zero, title: Text(l10n.version(appVersion))),
+              ListTile(contentPadding: EdgeInsets.zero, title: Text(l10n.version(updates.currentVersion.name))),
               const Divider(),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(l10n.licences),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () =>
-                    showLicensePage(context: context, applicationName: l10n.appName, applicationVersion: appVersion),
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: l10n.appName,
+                  applicationVersion: updates.currentVersion.name,
+                ),
               ),
             ],
           ),

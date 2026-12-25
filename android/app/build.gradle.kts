@@ -39,10 +39,21 @@ android {
         }
     }
 
+    // GitHub Actions sets these from the repository's secrets. See docs/releases.md.
+    val releaseKey = System.getenv("ANDROID_KEYSTORE_FILE")
+    if (releaseKey != null) {
+        signingConfigs.create("release") {
+            storeFile = file(releaseKey)
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = "pocketfolio"
+            keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
-            // Test builds use the debug key. A release key is needed before the first public release.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the release key the app is signed for testing only, and cannot update a released app.
+            signingConfig = signingConfigs.getByName(if (releaseKey != null) "release" else "debug")
         }
     }
 }

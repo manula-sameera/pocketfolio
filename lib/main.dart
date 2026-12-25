@@ -12,6 +12,9 @@ import 'downloads/download_store.dart';
 import 'library/library_store.dart';
 import 'scan/scan_session.dart';
 import 'settings/settings_store.dart';
+import 'updates/app_version.dart';
+import 'updates/update_installer.dart';
+import 'updates/update_store.dart';
 
 Future<void> main(List<String> arguments) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,6 +50,23 @@ Future<void> main(List<String> arguments) async {
   final downloads = DownloadStore(directory: Directory(p.join(directory.path, 'downloads')));
   await downloads.load();
   final settings = SettingsStore(await SharedPreferences.getInstance());
+  final updates = UpdateStore(
+    directory: Directory(p.join(directory.path, 'updates')),
+    currentVersion: AppVersion.fromPubspec(await rootBundle.loadString('pubspec.yaml')),
+    settings: settings,
+    target: currentUpdateTarget(),
+    install: installUpdate,
+  );
+  await updates.load();
   final pdf = arguments.where((argument) => argument.toLowerCase().endsWith('.pdf')).firstOrNull;
-  runApp(PocketFolioApp(library: library, scan: scan, downloads: downloads, settings: settings, initialFile: pdf));
+  runApp(
+    PocketFolioApp(
+      library: library,
+      scan: scan,
+      downloads: downloads,
+      settings: settings,
+      updates: updates,
+      initialFile: pdf,
+    ),
+  );
 }

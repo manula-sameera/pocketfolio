@@ -2,11 +2,9 @@ name: App
 
 on:
   push:
-    branches: [main, phase-1-viewer]
+    branches: [main]
     paths-ignore: ['docs/**', 'prototypes/**', '**.md']
-  # A pull request can read the saved test key of the branch it goes into, so its test build installs over the last one.
   pull_request:
-    branches: [phase-1-viewer]
     paths-ignore: ['docs/**', 'prototypes/**', '**.md']
   workflow_dispatch:
 
@@ -15,10 +13,13 @@ permissions:
 
 concurrency:
   group: app-${{ github.ref }}
-  cancel-in-progress: true
+  # A release must not be cut off halfway.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   FLUTTER_VERSION: 3.50.4
+  # The certificate of the release key. It is public. Installed apps accept updates only from this key.
+  RELEASE_CERTIFICATE: 0609866421101c8734b163b17fe87ce51faaeea9d59884f412285e8a880d4e06
 
 jobs:
   check:
@@ -37,7 +38,15 @@ jobs:
           echo "$bin" >> "$GITHUB_PATH"
           "$HOME/flutter/bin/flutter" config --no-analytics
       - run: flutter pub get --enforce-lockfile
-      - run: dart format --output none --set-exit-if-changed lib test
+      - name: Check that the version was raised
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          git fetch --quiet --depth 1 origin "$BASE"
+          git show FETCH_HEAD:pubspec.yaml > "$RUNNER_TEMP/before.yaml"
+          dart run tool/check_version.dart "$RUNNER_TEMP/before.yaml"
+      - run: dart format --output none --set-exit-if-changed lib test tool
       - run: flutter analyze
       - name: Build the native libraries and get the languages
         run: |
@@ -65,19 +74,28 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - *flutter
-      # Keeps one test key, so a new test build installs over the last one.
-      - uses: actions/cache@v6
-        with:
-          path: ~/.android/debug.keystore
-          key: android-test-key-1
-      - name: Create the test key
-        run: |
-          mkdir -p ~/.android
-          [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore \
-            -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 \
-            -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
       - run: flutter pub get --enforce-lockfile
+      - name: Get the release key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            if [ "$GITHUB_REF" = refs/heads/main ]; then
+              echo "::error::The signing secrets are missing. See docs/releases.md."; exit 1
+            fi
+            echo "::warning::No signing secrets, so this build cannot be installed over a released app."
+            exit 0
+          fi
+          umask 077
+          printf %s "$KEYSTORE" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/release.p12"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
       - run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      - name: Delete the release key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
       - name: Show the camera library's licence
         run: |
           find ~/.gradle/caches -name "camera-*.pom" -print -exec grep -A1 "<license>" {} \;
@@ -88,17 +106,28 @@ jobs:
           for apk in app-*-release.apk; do
             ls -l "$apk"
             unzip -v "$apk" 'lib/*' | awk '{print $1, $3, $8}'
-            "$tools/apksigner" verify --print-certs "$apk" | grep SHA-256
+            certificate=$("$tools/apksigner" verify --print-certs "$apk" | grep -m1 'SHA-256' | grep -oE '[0-9a-f]{64}')
+            echo "Certificate: $certificate"
+            if [ -n "$ANDROID_KEYSTORE_FILE" ] && [ "$certificate" != "$RELEASE_CERTIFICATE" ]; then
+              echo "::error::The app is signed with the wrong key."; exit 1
+            fi
             "$tools/aapt2" dump badging "$apk" | grep -E "^package|dkVersion|uses-permission|native-code"
             if "$tools/aapt2" dump permissions "$apk" | grep -qE "ACCESS_NETWORK_STATE|MICROPHONE|RECORD_AUDIO|STORAGE|LOCATION"; then
               echo "The app asks for a permission that it does not need."; exit 1
             fi
           done
           "$tools/zipalign" -c -P 16 4 app-arm64-v8a-release.apk
+      - name: Name the files
+        run: |
+          version=$(sed -nE 's/^version: *([0-9.]+).*/\1/p' pubspec.yaml)
+          mkdir -p build/release
+          for abi in arm64-v8a armeabi-v7a; do
+            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "build/release/PocketFolio-$version-android-$abi.apk"
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: pocketfolio-android
-          path: build/app/outputs/flutter-apk/app-*-release.apk
+          path: build/release/*.apk
           if-no-files-found: error
 
   windows:
@@ -109,8 +138,47 @@ jobs:
       - *flutter
       - run: flutter pub get --enforce-lockfile
       - run: flutter build windows --release
+      - name: Make the installer
+        shell: bash
+        run: |
+          for name in msvcp140 vcruntime140 vcruntime140_1; do ls "build/windows/x64/runner/Release/$name.dll"; done
+          version=$(sed -nE 's/^version: *([0-9.]+).*/\1/p' pubspec.yaml)
+          MSYS_NO_PATHCONV=1 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DAppVersion=$version" \
+            windows/installer/pocketfolio.iss
+      - name: Check that the installer updates the app while it is open
+        shell: pwsh
+        run: ./tool/check_installer.ps1
       - uses: actions/upload-artifact@v7
         with:
           name: pocketfolio-windows
-          path: build/windows/x64/runner/Release
+          path: build/windows/installer/*.exe
           if-no-files-found: error
+
+  release:
+    needs: [check, android, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          pattern: pocketfolio-*
+          merge-multiple: true
+      - name: Describe the files for the app
+        run: |
+          version=$(sed -nE 's/^version: *([0-9.]+).*/\1/p' pubspec.yaml)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          tool/make_update_file.sh "$version" files
+          cat files/update.json
+      - name: Publish the release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "::error::Version $VERSION is already released. Raise the version in pubspec.yaml."; exit 1
+          fi
+          gh release create "v$VERSION" files/* --target "$GITHUB_SHA" --title "PocketFolio $VERSION" --generate-notes

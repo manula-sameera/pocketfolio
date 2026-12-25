@@ -11,6 +11,7 @@ class MainActivity : FlutterActivity() {
         val scanCamera = ScanCamera(this, flutterEngine.dartExecutor.binaryMessenger)
         flutterEngine.platformViewsController.registry.registerViewFactory(ScanCamera.VIEW_TYPE, scanCamera)
         camera = scanCamera
+        registerUpdateInstaller(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
