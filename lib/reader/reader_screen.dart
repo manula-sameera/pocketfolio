@@ -8,7 +8,13 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../l10n/app_localizations.dart';
 import '../library/library_store.dart';
+import '../engine/pdf_pages.dart';
+import '../pages/page_editor_screen.dart';
 import '../theme.dart';
+import '../widgets/page_number_dialog.dart';
+import '../widgets/password_dialog.dart';
+
+enum _ReaderAction { editPages, saveCopy }
 
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({super.key, required this.item, required this.library});
@@ -33,6 +39,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _searching = false;
   bool _showPages = true;
   int _passwordAttempts = 0;
+  String? _password;
 
   void _refresh() {
     if (mounted) setState(() {});
@@ -56,9 +63,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final password = await showDialog<String>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _PasswordDialog(name: widget.item.name, wrong: _passwordAttempts > 0),
+      builder: (_) => PasswordDialog(name: widget.item.name, wrong: _passwordAttempts > 0),
     );
     _passwordAttempts++;
+    _password = password;
     if (password == null && mounted) Navigator.of(context).maybePop();
     return password;
   }
@@ -86,7 +94,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Future<void> _askPage(int total) async {
     final page = await showDialog<int>(
       context: context,
-      builder: (_) => _PageDialog(total: total),
+      builder: (_) => PageNumberDialog(title: AppLocalizations.of(context).goToPage, total: total),
     );
     if (page != null) _goTo(page);
   }
@@ -103,6 +111,28 @@ class _ReaderScreenState extends State<ReaderScreen> {
       ),
     );
     if (page != null) _goTo(page);
+  }
+
+  Future<void> _editPages(AppLocalizations l10n) async {
+    if (!(_document?.permissions?.allowsDocumentAssembly ?? true)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.pagesProtected)));
+      return;
+    }
+    final saved = await Navigator.of(context).push(
+      MaterialPageRoute<LibraryItem>(
+        builder: (_) => PageEditorScreen(
+          name: widget.item.name,
+          source: PageSource(widget.item.path, password: _password),
+          library: widget.library,
+        ),
+      ),
+    );
+    if (saved == null || !mounted) return;
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => ReaderScreen(item: saved, library: widget.library),
+      ),
+    );
   }
 
   Future<void> _saveCopy(AppLocalizations l10n) async {
@@ -244,10 +274,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
           onPressed: document == null ? null : _openSearch,
           icon: const Icon(Icons.search),
         ),
-        IconButton(
-          tooltip: l10n.saveCopy,
-          onPressed: document == null ? null : () => unawaited(_saveCopy(l10n)),
-          icon: const Icon(Icons.save_alt),
+        PopupMenuButton<_ReaderAction>(
+          tooltip: l10n.moreOptions,
+          enabled: document != null,
+          onSelected: (action) => switch (action) {
+            _ReaderAction.editPages => unawaited(_editPages(l10n)),
+            _ReaderAction.saveCopy => unawaited(_saveCopy(l10n)),
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(value: _ReaderAction.editPages, child: Text(l10n.editPages)),
+            PopupMenuItem(value: _ReaderAction.saveCopy, child: Text(l10n.saveCopy)),
+          ],
         ),
         const SizedBox(width: 4),
       ],
@@ -419,97 +456,4 @@ class _PageGrid extends StatelessWidget {
     itemBuilder: (context, index) =>
         _PageTile(document: document, page: index + 1, selected: current == index + 1, onSelected: onSelected),
   );
-}
-
-class _PageDialog extends StatefulWidget {
-  const _PageDialog({required this.total});
-
-  final int total;
-
-  @override
-  State<_PageDialog> createState() => _PageDialogState();
-}
-
-class _PageDialogState extends State<_PageDialog> {
-  int? _page;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    void submit() => Navigator.pop(context, _page);
-    return AlertDialog(
-      title: Text(l10n.goToPage),
-      content: TextField(
-        autofocus: true,
-        keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: InputDecoration(hintText: l10n.pageNumberHint(widget.total)),
-        onChanged: (text) {
-          final page = int.tryParse(text);
-          setState(() => _page = page != null && page >= 1 && page <= widget.total ? page : null);
-        },
-        onSubmitted: (_) {
-          if (_page != null) submit();
-        },
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-        FilledButton(onPressed: _page == null ? null : submit, child: Text(l10n.go)),
-      ],
-    );
-  }
-}
-
-class _PasswordDialog extends StatefulWidget {
-  const _PasswordDialog({required this.name, required this.wrong});
-
-  final String name;
-  final bool wrong;
-
-  @override
-  State<_PasswordDialog> createState() => _PasswordDialogState();
-}
-
-class _PasswordDialogState extends State<_PasswordDialog> {
-  final _text = TextEditingController();
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    void submit() => Navigator.pop(context, _text.text);
-    return AlertDialog(
-      title: Text(l10n.lockedTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.lockedBody(widget.name)),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _text,
-            autofocus: true,
-            obscureText: true,
-            enableSuggestions: false,
-            autocorrect: false,
-            decoration: InputDecoration(
-              labelText: l10n.password,
-              errorText: widget.wrong ? l10n.wrongPassword : null,
-              errorMaxLines: 3,
-            ),
-            onSubmitted: (_) => submit(),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-        FilledButton(onPressed: submit, child: Text(l10n.openFile)),
-      ],
-    );
-  }
 }

@@ -20,16 +20,18 @@ The interface never calls an engine directly, with one exception: the reader use
 | `lib/library/` | The list of recent files, saved as `library.json` in the app's own folder, and its screen |
 | `lib/scan/` | The scan in progress, its pages and the corner editor |
 | `lib/reader/` | Viewer, search, page thumbnails and password prompt |
+| `lib/pages/` | The page editor: reorder, turn, remove, add and split off pages |
+| `lib/widgets/` | Dialogs used by more than one screen |
 | `lib/settings/` | Theme choice and settings screen |
-| `lib/engine/` | Reads a PDF's page count and first page for the library. Decodes photos, cleans up scanned pages and writes them to a PDF |
+| `lib/engine/` | Reads a PDF's page count and first page for the library. Writes changed page lists to a new PDF. Decodes photos, cleans up scanned pages and writes them to a PDF |
 | `lib/l10n/` | Interface text |
 
 ## Components
 
 | Need | Choice | Notes |
 | --- | --- | --- |
-| Viewing and page changes | pdfrx | Android, iOS, Windows, macOS, Linux and web |
-| Annotations, forms, new text | PDFium called directly | pdfrx's page does not list these features |
+| Viewing | pdfrx | Android, iOS, Windows, macOS, Linux and web |
+| Page changes, annotations, forms, new text | PDFium called directly | pdfrx's page does not list these features |
 | Sinhala shaping | HarfBuzz | PDFium does not shape text, and [its developers point to HarfBuzz](https://groups.google.com/g/pdfium/c/pwtg4PBZekU) |
 | New Sinhala text | PDFium [custom font map](https://pdfium.googlesource.com/pdfium/+/refs/heads/chromium/6277%5E%21), with one glyph per letter cluster | Works in prototype 2. See [sinhala-pdf.md](sinhala-pdf.md) |
 | Page edge detection and cleanup | Own Dart code in `lib/engine/page_image.dart` | Finds paper that is lighter than its background. When it finds none, the user drags the corners. Google's scanner needs Google Play services, so it cannot serve Windows or web |

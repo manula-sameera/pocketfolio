@@ -4,6 +4,9 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | The page editor always saves a new PDF and never changes the original | A mistake cannot damage the user's file |
+| 2026-12-25 | Page changes call PDFium directly, not through pdfrx | pdfrx 3.8.2 saves the wrong pages when pages of an open file are reordered or removed. `test/pdf_pages_test.dart` covers this |
+| 2026-12-25 | When pages are left out, the rest are copied to a fresh file | Deleted pages could stay hidden inside a changed copy. The fresh file has no bookmarks, form logic or password, and the app says so for locked files |
 | 2026-12-25 | Page edges, straightening and clean-up are written in Dart. Replaces OpenCV for this | It works on every platform and adds no native library to the app |
 | 2026-12-25 | The first scanner opens the phone's own camera app. The live view with automatic capture in the design comes later | No camera permission is needed, photos have full quality, and it can be tested first |
 | 2026-12-25 | A scan in progress is saved after every change | Android may close the app while the camera is open |
