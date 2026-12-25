@@ -24,6 +24,19 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        externalNativeBuild {
+            cmake {
+                arguments += "-DANDROID_STL=c++_static"
+                abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+            }
+        }
+    }
+
+    // The text recognition engine.
+    externalNativeBuild {
+        cmake {
+            path = file("../../native/ocr/CMakeLists.txt")
+        }
     }
 
     buildTypes {
