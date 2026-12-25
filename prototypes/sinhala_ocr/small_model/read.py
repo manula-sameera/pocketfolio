@@ -5,6 +5,7 @@ Tesseract finds the lines and the small model reads them. Straightened pages
 """
 import argparse
 import json
+import re
 import time
 from pathlib import Path
 
@@ -14,6 +15,14 @@ import torch
 from lines import cut_line, find_lines
 from model import LineReader
 from train import decode
+
+
+def restore_joiners(text):
+    """Put back the invisible joiner (U+200D) of the signs in words like "ශ්‍රී" and "විද්‍යාව".
+
+    The model is trained without joiners. "ර්ය", as in "කාර්ය", has none in modern spelling.
+    """
+    return re.sub("(?<!ර)\u0dca(?=[රය])", "\u0dca\u200d", text)
 
 
 def main():
@@ -43,7 +52,7 @@ def main():
                 text.append(decode(model(line)[0].argmax(0), saved["characters"]))
         # The time to find the lines is not included.
         stats[path.stem] = {"seconds": round(time.perf_counter() - start, 2)}
-        (args.out / f"{path.stem}.txt").write_text("\n".join(text), encoding="utf-8")
+        (args.out / f"{path.stem}.txt").write_text(restore_joiners("\n".join(text)), encoding="utf-8")
     (args.out / "stats.json").write_text(json.dumps(stats, indent=1))
     print(f"{len(stats)} pages read into {args.out}")
 

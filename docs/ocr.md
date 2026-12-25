@@ -116,6 +116,7 @@ On 25 December 2026 a small line reader was trained from nothing. Tesseract stil
 - **It loses lines on more pages than Tesseract.** The app should compare the two readings and warn about lines that differ a lot.
 - **It needs the cleanup step.** On photographs without cleanup the error is 8.6%.
 - **It has almost no English letters.** English lines still need Tesseract.
+- **It never writes the invisible joiner** (U+200D) that words such as "ශ්‍රී" need to look right. The error counts ignore joiners, so they do not show this. `restore_joiners` in `read.py` puts it back between "්" and a following "ර" or "ය", except in "ර්ය". That matches the reference texts in 97% of 984 places. Joiners before other letters, found in Pali and old print, are not restored.
 - Reading took about 1.1 seconds a page on one server core, after about 2 seconds for finding the lines. No phone has been timed.
 - The 6.5 MB file (`reader-fp16.onnx`) has the same error as the 13.1 MB one at full precision.
 
