@@ -71,7 +71,7 @@ def main():
             ids = [p["id"] for p in pages if name in ("all", p["set"])]
             timed = [stats[i] for i in ids if i in stats]
             seconds = f"{statistics.mean(s['seconds'] for s in timed):.1f}" if timed else "-"
-            memory = max((s["peak_mb"] for s in timed), default="-")
+            memory = max((s["peak_mb"] for s in timed if "peak_mb" in s), default="-")
             low, high = interval(results)
             median = statistics.median(r["char_edits"] / r["chars"] for r in results)
             print(f"| {run.name} | {name} | {len(results)} | {rate(results):.2%} "

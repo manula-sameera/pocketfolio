@@ -1,6 +1,6 @@
 # OCR
 
-No ready-made model is small, accurate and complete for Sinhala. Tesseract is good enough for clean modern print and stays the default. It is weak on old print, so the next step is to train a small model of our own. See [Results](#results).
+No ready-made model is small, accurate and complete for Sinhala. Tesseract is good enough for clean modern print and stays the default for now. In a trial, a small model of our own made about a quarter of its errors on scans. A version that can be published is the next step. See [Our own small model](#our-own-small-model).
 
 ## Candidates
 
@@ -96,8 +96,32 @@ The numbers in brackets are 95% intervals. The large models were tested in an 8-
 - The settings were chosen on the same pages that they are reported on, so the best one may look slightly better than it is.
 - Reference texts of books come from corrected editions, and their authors expect 1 to 2% of differences from the print. One passage that was not on its page was removed from the reference.
 
-### Training a small model
+### Our own small model
 
-The [line set by Path Nirvana](https://huggingface.co/datasets/pathnirvana/sinhala-pali-ocr-lines) has 638,692 printed lines with text, under CC BY 4.0, and includes old print. Its authors trained a small line reader on it, but we found no published copy of that model. It is the best starting point for our own.
+A trial on 25 December 2026 trained a small line reader from nothing. Tesseract still finds the lines on the page, and the new model reads them. It took 140 minutes on 4 processor cores and cost nothing.
 
-Pages from two of the three test books carry a printed notice, "Non-commercial distribution". Leave those books out of training until their terms are clear.
+| | Tesseract `sin` | Our trial model |
+| --- | --- | --- |
+| Character error, 50 scans | 6.4% (4.9 to 7.9) | 1.5% (1.0 to 2.0) |
+| Acts from 2000 to 2015 | 2.3% | 0.5% |
+| Acts from 1981 to 1989 | 14.9% | 1.6% |
+| Books | 5.3% | 1.9% |
+| Word error, 50 scans | 25.8% | 6.6% |
+| Scans with lost lines | 1 | 4 |
+| Character error, 50 simulated photographs after cleanup | 7.6% | 3.9% (2.4 to 5.9) |
+| Simulated photographs with lost lines | 6 | 10 |
+| Download | 1.7 MB | 6.5 MB, or 13.1 MB at full precision. Tesseract is needed as well |
+
+- **It passes the 5% limit** on scans and on simulated photographs, and is about as accurate as the 1.1 GB models.
+- **It loses lines on more pages than Tesseract.** The app should compare the two readings and warn about lines that differ a lot.
+- **It has almost no English letters.** English lines still need Tesseract.
+- Reading took about 1.2 seconds a page on one server core, after about 2 seconds for finding the lines. No phone has been timed.
+- The 6.5 MB file gives nearly the same output as the full one (largest difference 0.03 in a score), but its error on the 50 pages has not been measured.
+
+No test page was used for training. Two of the three test books were left out completely, and on their 16 pages the error was 1.5%, against 4.2% for Tesseract. Other pages of the third book were used, and other pages of the same Acts may have been. The way that sloping lines are straightened was tuned on the 50 test pages, so the photograph result may be flattering.
+
+#### Rights to the training data
+
+The model learned from the [line set by Path Nirvana](https://huggingface.co/datasets/pathnirvana/sinhala-pali-ocr-lines) and the training part of the [Acts set](https://huggingface.co/datasets/avishadilhara/sinhala-ocr-lk-acts-1010). Both are published under CC BY 4.0.
+
+However, some of the scanned books carry a printed notice, "Non-commercial distribution". A check of up to 6 pages from each training book found it in 10 books that the trial had used, and on some of the library pages. **The trial model is therefore for measuring only and must not be published.** `lines.py` now leaves out those 10 books, both test books with the notice, and all library pages. A model trained without them is the one to consider for the app. The check read a sample of pages by OCR, so it can miss a notice.

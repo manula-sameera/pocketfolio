@@ -58,6 +58,9 @@ Used only by the prototypes and not shipped with the app.
 | [llama.cpp](https://github.com/ggml-org/llama.cpp), commit 237d044 | Runs the large models | MIT | Licence file checked |
 | PyTorch 2.16.0 | Runs the large models | BSD 3-Clause and others | Seen in its package details |
 | torchvision 0.29.2 | Picture input for the large models | BSD | Seen in its package details |
+| [sinhala-pali-ocr-lines](https://huggingface.co/datasets/pathnirvana/sinhala-pali-ocr-lines) | Training lines for the small model | CC BY 4.0 | Seen on its page. Some of its books are printed with "Non-commercial distribution" and are left out, see [ocr.md](ocr.md#rights-to-the-training-data) |
+| ONNX 1.24.0 | Converts the small model | Apache 2.0 | Seen in its package details |
+| ONNX Runtime 1.32.0, ONNX Script 0.7.2, onnxconverter-common 1.16.0 | Convert and check the small model | MIT | Seen in their package details |
 | Transformers 5.27.1, PEFT 0.22.0 | Load the large models | Apache 2.0 | Seen in their package details |
 | Pillow 13.0.0 | Opens pictures | MIT-CMU | Seen in its package details |
 
