@@ -1,6 +1,6 @@
 # UI design
 
-**Status:** first version, waiting for Manula's review.
+**Status:** first screens accepted by Manula on 25 December 2026. Tools, forms, signing, settings, empty, locked-file and dark screens were added after that and are waiting for review.
 
 Design canvas: https://claude.ai/artifact/1i2rXZxMC9zcKqTy19QvSA (private until it is shared)
 
@@ -8,11 +8,12 @@ Design canvas: https://claude.ai/artifact/1i2rXZxMC9zcKqTy19QvSA (private until 
 
 | Size | Screens |
 | --- | --- |
-| Phone, 390 wide | Library, reader, scan, pages, read text (OCR), edit text, export, downloads |
+| Phone, 390 wide | Library, reader, scan, pages, read text (OCR), edit text, export, downloads, tools, fill a form, sign (drawn), sign (certificate), settings, empty library, locked file |
 | Tablet, 834 wide | Reader with page thumbnails and mark-up tools |
 | Desktop, 1440 wide | Library, and editor with thumbnails and an options panel |
+| Dark theme | Phone library, reader, read text and settings, and the desktop editor |
 
-Not designed yet: settings, tools list, forms, signing, dark theme, and empty and error states.
+Not designed yet: redact, compare, search results, and tablet and desktop versions of forms, signing and settings. These follow the same layout rules as the screens above.
 
 ## Style
 
@@ -24,6 +25,16 @@ Not designed yet: settings, tools list, forms, signing, dark theme, and empty an
 | Text | `#12211F`, secondary `#4B5C59` |
 | Fonts | Hanken Grotesk, with Noto Sans Sinhala for Sinhala |
 | Touch targets | At least 44 pixels |
+
+## Dark theme
+
+| Item | Value |
+| --- | --- |
+| Background | `#101A18`, with `#1A2725` surfaces |
+| Main colour | `#6CC7BC`, with dark text on buttons |
+| Text | `#E9F0EE`, secondary `#A9BAB6` |
+
+PDF pages stay white in the dark theme, so that colours in the document are shown correctly. The theme can be automatic, light or dark.
 
 ## Wording
 
