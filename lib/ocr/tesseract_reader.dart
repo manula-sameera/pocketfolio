@@ -86,12 +86,7 @@ Future<String?> _read(int engine, int watch, PagePicture picture, int? keep) {
     final grey = keep == null ? malloc<Uint8>(width * height) : Pointer<Uint8>.fromAddress(keep);
     try {
       // Shadows and uneven light on photographs hide a part of the text from Tesseract.
-      final page = PageImage(width, height, pixels);
-      applyLook(page, ScanLook.grey);
-      final out = grey.asTypedList(width * height);
-      for (var i = 0, from = 0; i < out.length; i++, from += 4) {
-        out[i] = page.data[from];
-      }
+      evenGrey(PageImage(width, height, pixels), grey.asTypedList(width * height));
       final progress = Pointer<Int32>.fromAddress(watch);
       const oneColumnOfMixedSizes = 4;
       final text = _readPage(

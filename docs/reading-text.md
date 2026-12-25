@@ -7,7 +7,7 @@ How the app turns pictures of pages into text that can be searched and copied. A
 1. The user chooses **Read text** in the reader's menu, then the languages and the pages. Missing language files are downloaded first.
 2. `lib/ocr/reading_job.dart` opens the PDF and goes through it one page at a time. A page that already has text is left alone.
 3. The page is drawn at 300 dots per inch, or less if it would have over 12 million pixels. Marks and form fields are left out.
-4. Shadows and uneven light are removed with the scanner's grey page style. Without this, Tesseract missed the left half of a test photo. A similar cleanup lowered errors on simulated photos from 12.2% to 7.6% and did not harm clean scans.
+4. Shadows and uneven light are removed. The paper becomes an even light grey, without the stronger contrast of the scanner's grey page style, which lost thin strokes. On four simulated photos with a dark frame, false lines fell from 11 to 2, and nothing got clearly worse on scans or cropped photos. Without this, Tesseract missed the left half of a test photo. A similar cleanup lowered errors on simulated photos from 12.2% to 7.6% and did not harm clean scans.
 5. Tesseract reads the page away from the main thread, with progress and a stop button.
 6. The user reads, copies and corrects the lines. Words that Tesseract is unsure of (under 70 of 100) are underlined.
 7. **Save text in the PDF** adds the words as invisible text over the picture.
