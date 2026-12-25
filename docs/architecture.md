@@ -58,4 +58,4 @@ Interface text is stored in Flutter's ARB translation files, with English as the
 
 ## Downloads
 
-`lib/downloads/catalog.dart` gives each optional file's name, size, address and SHA-256 value. Versions and licences are in [third-party.md](third-party.md). The app keeps a file only if its size and SHA-256 value match. A file that the user already has can be added without the internet. No document data is sent.
+`lib/downloads/catalog.dart` gives each optional file's name, size, address and SHA-256 value. The files are on the `downloads` branch of this repository, and the address names a fixed commit. Versions and licences are in [third-party.md](third-party.md). The app keeps a file only if its size and SHA-256 value match. A file that the user already has can be added without the internet. No document data is sent.

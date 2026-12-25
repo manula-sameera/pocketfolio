@@ -45,10 +45,10 @@ jobs:
           cmake -S native/ocr -B build/ocr -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build/ocr
           mkdir build/languages
-          grep -ohE "tessdata_fast/[0-9a-f]{40}" lib/downloads/catalog.dart > build/source
+          source=$(grep -ohE "https://raw[^']+" lib/downloads/catalog.dart)
           for language in sin eng; do
             curl -sSfL -o build/languages/$language.traineddata \
-              "https://raw.githubusercontent.com/tesseract-ocr/$(cat build/source)/$language.traineddata"
+              "$source/$language.traineddata"
           done
       - run: flutter test
         env:

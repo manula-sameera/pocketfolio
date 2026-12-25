@@ -16,8 +16,9 @@ class DownloadItem {
   String get fileName => '$id.traineddata';
 }
 
+/// The `downloads` branch of the app's own repository, at a fixed commit.
 const _tesseractFiles =
-    'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd';
+    'https://raw.githubusercontent.com/manula-sameera/pocketfolio/7761e1206764c79325720d33bdbae58416bebd90/tesseract-fast';
 
 const english = DownloadItem(
   id: 'eng',
