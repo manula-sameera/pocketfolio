@@ -4,6 +4,15 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | The repository becomes public now, and language files are downloaded from its `downloads` branch. Replaces the use of Tesseract's own repository | Chosen by Manula. We control the files, and models that we train later can go there too |
+| 2026-12-25 | Pages in old Sinhala fonts are read from their picture, not converted letter by letter | Reading works for every old font. A conversion table is needed for each family |
+| 2026-12-25 | The app has the internet permission from phase 2. Only `lib/downloads/` uses it | Allowed by Manula. Needed for the optional language files |
+| 2026-12-25 | Language files come from Tesseract's own GitHub repository at a fixed commit until Manula decides where to keep them | Our repository is private, so phones cannot download from it. Each file is checked against its SHA-256 value |
+| 2026-12-25 | The app builds Tesseract itself, from `native/ocr/`. Replaces the plan to use Tesseract4Android | One small library for Android, Windows and Linux, without the old engine and image formats |
+| 2026-12-25 | The text reader is behind one small interface | A trained or larger model can replace Tesseract later |
+| 2026-12-25 | Page light is evened out before reading | Tesseract missed half of a shaded test photo without it |
+| 2026-12-25 | Read text is saved as invisible text with one code for each letter cluster | Same method as new Sinhala text, which passed in Chrome, Firefox and Acrobat |
+| 2026-12-25 | Pages that already have text are left as they are | Reading them again would put every word in the file twice |
 | 2026-12-25 | Highlights, drawings and notes are saved as standard PDF annotations, on a screen of their own | Other PDF apps can show, edit and remove them. A separate screen keeps drawing apart from scrolling and text selection |
 | 2026-12-25 | With a marking tool chosen, one finger marks and two fingers move or zoom the page | One finger cannot do both, and this is how other apps work |
 | 2026-12-25 | Saving marks replaces the app's own copy of the document. On desktop, where the app opens the user's own file, it makes a new PDF instead | A user's own file is never changed |
