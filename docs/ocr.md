@@ -105,20 +105,21 @@ On 25 December 2026 a small line reader was trained from nothing. Tesseract stil
 | --- | --- | --- |
 | Character error, 50 scans | 6.4% (4.9 to 7.9) | 1.5% (1.0 to 1.9) |
 | Acts from 2000 to 2015 | 2.3% | 0.4% |
-| Acts from 1981 to 1989 | 14.9% | 1.5% |
+| Acts from 1981 to 1989 | 14.9% | 1.6% |
 | Books | 5.3% | 2.0% |
-| Word error, 50 scans | 25.8% | 6.6% |
-| Scans with lost lines | 1 | 4 |
-| Character error, 50 simulated photographs after cleanup | 7.6% | 3.9% (2.4 to 6.0) |
-| Simulated photographs with lost lines | 6 | 11 |
+| Word error, 50 scans | 25.8% | 6.7% |
+| Scans with lost lines | 1 | 5 |
+| Character error, 50 simulated photographs after cleanup | 7.6% | 3.9% (2.4 to 5.9) |
+| Simulated photographs with lost lines | 6 | 10 |
 | Download | 1.7 MB | 6.5 MB. Tesseract is needed as well |
 
 - **It passes the 5% limit** on scans and on simulated photographs, and is about as accurate as the 1.1 GB models.
 - **It loses lines on more pages than Tesseract.** The app should compare the two readings and warn about lines that differ a lot.
-- **It needs the cleanup step.** On photographs without cleanup the error is 8.6%.
+- **It needs the cleanup step.** On photographs without cleanup the error is 8.7%.
 - **It has almost no English letters.** English lines still need Tesseract.
 - **It never writes the invisible joiner** (U+200D) that words such as "ශ්‍රී" need to look right. The error counts ignore joiners, so they do not show this. `restore_joiners` in `read.py` puts it back between "්" and a following "ර" or "ය", except in "ර්ය". That matches the reference texts in 97% of 984 places. Joiners before other letters, found in Pali and old print, are not restored.
 - Reading took about 1.1 seconds a page on one server core, after about 2 seconds for finding the lines. No phone has been timed.
+- In the app, with its own cleanup and Tesseract 5.5.6, the error on the same pages is 1.5% on scans and 3.3% on simulated photographs.
 - The 6.5 MB file (`reader-fp16.onnx`) has the same error as the 13.1 MB one at full precision.
 
 No test page was used for training. Two of the three test books were left out completely, and on their 16 pages the error was 1.5%, against 4.2% for Tesseract. Other pages of the third book were used, and other pages of the same Acts may have been. The way that sloping lines are straightened was tuned on the 50 test pages, so the photograph result may be flattering.
@@ -127,6 +128,8 @@ No test page was used for training. Two of the three test books were left out co
 
 The model learned from the [line set by Path Nirvana](https://huggingface.co/datasets/pathnirvana/sinhala-pali-ocr-lines) and the training part of the [Acts set](https://huggingface.co/datasets/avishadilhara/sinhala-ocr-lk-acts-1010). Both are published under CC BY 4.0, so both must be credited wherever the model is offered.
 
-Some of the scanned books carry a printed notice, "Non-commercial distribution". A check of up to 6 pages from each training book found it in 10 books and on some of the library pages. `lines.py` leaves out those 10 books, both test books with the notice, and all library pages. The check read a sample of pages by OCR, so it can miss a notice.
+Some of the scanned books carry a printed notice, "Non-commercial distribution". `lines.py` leaves out all 13 books where it was found, and all library pages, because some of those have it too.
 
-A first model had been trained before this was found. It had the same error (1.5% and 3.9%) but used the 10 books, so **it must not be published**. In the [score table](../prototypes/sinhala_ocr/results/scores-2026-12-25.md) it is `own-trial`, and the model described here is `own`.
+The notice was looked for by reading the top and bottom of each page with OCR. A first check of up to 6 pages a book missed one book. The second check covered every available page of the 20 books that are used (2,801 pages), and a sample of 539 pages from the two other sources. It found the notice in one more book, on 114 of its 150 pages, and nowhere else. OCR can still miss a notice, and pages that are not in the data set were not seen.
+
+Two earlier models are only for measuring and **must not be published**. The first used 11 books with the notice and the second used one. Their error was the same. In the [score table](../prototypes/sinhala_ocr/results/scores-2026-12-25.md) they are `own-trial` and `own-second`, and the model described here is `own`.

@@ -23,13 +23,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from metrics import normalise  # noqa: E402
 from model import HEIGHT  # noqa: E402
 
-# Printed with "Non-commercial distribution". The first two are also test books. The
-# first model of 25 December 2026 still used the others, which were found afterwards. Some
+# Printed with "Non-commercial distribution". The first two are also test books. Some
 # single library pages (opus-lib) carry the notice too, so that source is left out.
 LEFT_OUT = {
     "suvisi-gunaya", "chathurarya-sathya", "abhidharma-chandrikava", "abhidharma-margaya",
-    "bodhi-poojawa", "dharma-winishchaya", "milinda-prashnaya", "patichcha-samuppada-vivaranaya",
-    "pohoya-dinaya", "pujawaliya", "shasanavatharanaya", "vinaya-karma",
+    "bauddhayage-athpotha", "bodhi-poojawa", "dharma-winishchaya", "milinda-prashnaya",
+    "patichcha-samuppada-vivaranaya", "pohoya-dinaya", "pujawaliya", "shasanavatharanaya",
+    "vinaya-karma",
 }
 MAX_WIDTH = 1500 * HEIGHT // 64
 
