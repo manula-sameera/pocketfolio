@@ -7,7 +7,7 @@ How the app turns pictures of pages into text that can be searched and copied. A
 1. The user chooses **Read text** in the reader's menu, then the languages and the pages. Missing language files are downloaded first.
 2. `lib/ocr/reading_job.dart` opens the PDF and goes through it one page at a time. A page that already has text is left alone.
 3. The page is drawn at 300 dots per inch, or less if it would have over 12 million pixels. Marks and form fields are left out.
-4. Shadows and uneven light are removed. The paper becomes an even light grey, without the stronger contrast of the scanner's grey page style, which lost thin strokes. On four simulated photos with a dark frame, false lines fell from 11 to 2, and nothing got clearly worse on scans or cropped photos. Without this, Tesseract missed the left half of a test photo. A similar cleanup lowered errors on simulated photos from 12.2% to 7.6% and did not harm clean scans.
+4. Shadows and uneven light are removed. The paper becomes an even light grey, without the stronger contrast of the scanner's grey page style, which lost thin strokes. On four simulated photos with a dark frame, false lines fell from 11 to 2, and nothing got clearly worse on scans or cropped photos. Without any clean-up, Tesseract missed the left half of a test photo. A similar cleanup lowered errors on simulated photos from 12.2% to 7.6% and did not harm clean scans.
 5. Tesseract reads the page away from the main thread, with progress and a stop button.
 6. The user reads, copies and corrects the lines. Words that Tesseract is unsure of (under 70 of 100) are underlined.
 7. **Save text in the PDF** adds the words as invisible text over the picture.
@@ -34,13 +34,15 @@ A small model of our own reads single lines of Sinhala. How it was made and its 
 
 1. Tesseract reads the page as before. Its words give the place and slope of each line.
 2. `line_picture.dart` cuts each line, levels it if needed and scales it to 48 pixels high.
-3. The model reads the lines, on up to four processors at once. Lines that are mostly English are left to Tesseract, because the model knows no English.
-4. `sinhala_reader.dart` puts back the invisible joiners, keeps English words that Tesseract is sure of, and finds the place of each word.
-5. If the two readings are less than 70% alike, or the model finds nothing, the whole line is underlined. Tapping it also shows what Tesseract read. Lines that Tesseract does not find are still lost.
+3. The model reads the lines, on up to four processors at once. Lines that are mostly English are left to Tesseract, because the model knows no English. Such a line needs at least one English word of five letters or more that Tesseract is 90% sure of. If over half of the lines on a page are mostly English, one is not needed.
+4. `sinhala_reader.dart` puts back the invisible joiners, keeps English words of five letters or more that Tesseract is 90% sure of, and finds the place of each word.
+5. If the two readings are less than 50% alike, or the model finds nothing, the whole line is underlined. Tapping it also shows what Tesseract read. Many wrong lines are not marked, and lines that Tesseract does not find are still lost.
+
+Tesseract often takes a broken Sinhala word for a short English one, and is sure of it. So shorter English words are kept only beside a longer one. A short English word alone in a Sinhala line is therefore lost.
 
 While the file is there, the reading screen shows how long each page took.
 
-The model needs only convolutions and sums, so `native/ocr/line_model.cpp` runs it, in about 200 lines of code. ONNX Runtime would add many megabytes to the app. `onnx_file.dart` reads the model's file. On 15 lines every answer was the same as ONNX Runtime's, in about twice its time. On 3 whole pages all 99 lines were the same as in the tool that trained the model. The code was also built for both kinds of phone processor and gave the same answers for one line in an emulator. A page takes about 1.5 seconds on the test computer, of which Tesseract needs most. No phone has been timed.
+The model needs only convolutions and sums, so `native/ocr/line_model.cpp` runs it, in about 200 lines of code. ONNX Runtime would add many megabytes to the app. `onnx_file.dart` reads the model's file. On 15 lines every answer was the same as ONNX Runtime's, in about twice its time. On 3 whole pages all 99 lines were the same as in the tool that trained the model. The code was also built for both kinds of phone processor and gave the same answers for one line in an emulator. Through the whole app, wrong characters are 1.53% on 50 real scans and 3.25% on 50 simulated photos after a clean-up. On 4 of the scans and 9 of the photos some line is lost. About 2.5% of the lines on the scans are marked. Real scans in English or in both languages are not tested. A page takes about 1.5 seconds on the test computer, of which Tesseract needs most. No phone has been timed.
 
 ## Invisible text
 

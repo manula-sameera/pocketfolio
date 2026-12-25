@@ -162,6 +162,14 @@ void main() {
       expect(isForeign(ReadLine([word('XVI', 0, 10), word('ලංකා', 20, 40)])), isFalse);
     });
 
+    test('short English words need a sure and longer one beside them', () {
+      final alone = ReadLine([word('ලංකා', 0, 40), word('Act', 50, 80)]);
+      expect(combine(alone, letters('ලංකා වන', 5, 10), 1, 1).text, 'ලංකා වන');
+      final beside = ReadLine([word('ලංකා', 0, 40), word('Finance', 50, 75), word('Act', 80, 110)]);
+      expect(combine(beside, letters('ලංකා වන වන', 5, 10), 1, 1).text, 'ලංකා Finance Act');
+      expect(isForeign(ReadLine([word('BO', 0, 20), word('RAW', 30, 60)])), isFalse);
+    });
+
     test('very different or empty readings are marked', () {
       final line = ReadLine([word('ලංකාවේ තේ', 0, 60)]);
       final different = combine(line, letters('මහනුවර', 5, 10), 1, 1);

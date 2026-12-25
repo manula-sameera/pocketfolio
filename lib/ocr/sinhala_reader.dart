@@ -59,9 +59,11 @@ class SinhalaReader implements TextReader {
       final pointsPerPixel = 72 / dotsPerInch;
       final areas = lineAreas(lines, pointsPerPixel);
       final result = List<ReadLine>.of(lines);
+      // On a page in English, unsure words are still English.
+      final english = lines.where(_mostlyLatin).length * 2 > lines.length;
       final waiting = Queue.of([
         for (final (i, line) in lines.indexed)
-          if (!isForeign(line)) i,
+          if (!(english ? _mostlyLatin(line) : isForeign(line))) i,
       ]);
       final count = waiting.length;
       var done = 0;
@@ -150,7 +152,14 @@ bool _isEnglish(ReadWord word) =>
     _latin.allMatches(word.text).length >= 2 && !_sinhala.hasMatch(word.text) && !_romanNumeral.hasMatch(word.text);
 
 /// Whether a line is mostly English, which the model cannot read.
-bool isForeign(ReadLine line) {
+///
+/// Tesseract also takes broken Sinhala for short English words, so one sure and longer word is needed.
+bool isForeign(ReadLine line) => _mostlyLatin(line) && line.words.any(_surelyEnglish);
+
+bool _surelyEnglish(ReadWord word) =>
+    _isEnglish(word) && _latin.allMatches(word.text).length > 4 && word.certainty >= 90;
+
+bool _mostlyLatin(ReadLine line) {
   final text = line.words.where((word) => !_romanNumeral.hasMatch(word.text)).map((word) => word.text).join();
   return _latin.allMatches(text).length > _sinhala.allMatches(text).length;
 }
@@ -159,11 +168,14 @@ bool isForeign(ReadLine line) {
 ///
 /// [space] is what is left free on both sides of a space, in points.
 ReadLine combine(ReadLine line, LineText text, double pointsPerPixel, double space) {
-  final english = [
-    for (final word in line.words)
-      // Tesseract takes some short Sinhala words for English ones, but is then rarely as sure.
-      if (_isEnglish(word) && word.certainty >= (word.text.length > 4 ? 90 : 95)) word,
-  ];
+  final english = <ReadWord>[];
+  for (final (i, word) in line.words.indexed) {
+    // Tesseract is often sure of short English words that are not there, so those need a longer one beside them.
+    final beside = [if (i > 0) line.words[i - 1], if (i + 1 < line.words.length) line.words[i + 1]];
+    if (_surelyEnglish(word) || _isEnglish(word) && word.certainty >= 90 && beside.any(_surelyEnglish)) {
+      english.add(word);
+    }
+  }
   final area = line.box;
   final words = <ReadWord>[];
   var letters = '', left = area.left, first = 0.0, last = 0.0;
@@ -197,7 +209,7 @@ ReadLine combine(ReadLine line, LineText text, double pointsPerPixel, double spa
     for (final (i, word) in all.indexed)
       same ? ReadWord(word.text, line.words[i].box, certainty: word.certainty) : word,
   ], startsParagraph: line.startsParagraph);
-  return likeness(line.text, result.text) < 0.7 ? _doubtful(result, line.text) : result;
+  return likeness(line.text, result.text) < 0.5 ? _doubtful(result, line.text) : result;
 }
 
 ReadLine _doubtful(ReadLine line, String other) => ReadLine(
