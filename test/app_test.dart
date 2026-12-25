@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:pocketfolio/app.dart';
+import 'package:pocketfolio/downloads/download_store.dart';
 import 'package:pocketfolio/library/library_store.dart';
 import 'package:pocketfolio/scan/scan_session.dart';
 import 'package:pocketfolio/settings/settings_store.dart';
@@ -34,12 +35,14 @@ void main() {
     File(p.join(root.path, 'library.json')).writeAsStringSync(jsonEncode(items));
     final library = LibraryStore(directory: root, copyFiles: true);
     final scan = ScanSession(directory: Directory(p.join(root.path, 'scan')));
+    final downloads = DownloadStore(directory: Directory(p.join(root.path, 'downloads')));
     final settings = await tester.runAsync(() async {
       await library.load();
       await scan.load();
+      await downloads.load();
       return SettingsStore(await SharedPreferences.getInstance());
     });
-    await tester.pumpWidget(PocketFolioApp(library: library, scan: scan, settings: settings!));
+    await tester.pumpWidget(PocketFolioApp(library: library, scan: scan, downloads: downloads, settings: settings!));
     await tester.pumpAndSettle();
   }
 
@@ -47,6 +50,10 @@ void main() {
     testWidgets('empty library and settings fit at $width wide', (tester) async {
       await start(tester, Size(width, 700), []);
       expect(find.text('No documents yet'), findsOneWidget);
+      await tester.tap(find.text('Downloads'));
+      await tester.pumpAndSettle();
+      expect(find.text('Download'), findsNWidgets(2));
+      expect(find.text('1.7 MB'), findsOneWidget);
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
       expect(find.text('Appearance'), findsOneWidget);

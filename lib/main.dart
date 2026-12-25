@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'downloads/download_store.dart';
 import 'library/library_store.dart';
 import 'scan/scan_session.dart';
 import 'settings/settings_store.dart';
@@ -18,6 +19,13 @@ Future<void> main(List<String> arguments) async {
     yield LicenseEntryWithLineBreaks([
       'Hanken Grotesk',
     ], await rootBundle.loadString('assets/licenses/HankenGrotesk-OFL.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Tesseract OCR',
+      'Tesseract language data',
+    ], await rootBundle.loadString('assets/licenses/Tesseract-Apache-2.0.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Leptonica',
+    ], await rootBundle.loadString('assets/licenses/Leptonica-BSD-2-Clause.txt'));
     if (Platform.isAndroid) {
       yield LicenseEntryWithLineBreaks([
         'AndroidX CameraX',
@@ -32,7 +40,9 @@ Future<void> main(List<String> arguments) async {
   await library.load();
   final scan = ScanSession(directory: Directory(p.join(directory.path, 'scan')));
   await scan.load();
+  final downloads = DownloadStore(directory: Directory(p.join(directory.path, 'downloads')));
+  await downloads.load();
   final settings = SettingsStore(await SharedPreferences.getInstance());
   final pdf = arguments.where((argument) => argument.toLowerCase().endsWith('.pdf')).firstOrNull;
-  runApp(PocketFolioApp(library: library, scan: scan, settings: settings, initialFile: pdf));
+  runApp(PocketFolioApp(library: library, scan: scan, downloads: downloads, settings: settings, initialFile: pdf));
 }

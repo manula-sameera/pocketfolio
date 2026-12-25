@@ -5,6 +5,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'downloads/download_store.dart';
+import 'downloads/downloads_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'library/library_screen.dart';
 import 'library/library_store.dart';
@@ -21,12 +23,14 @@ class PocketFolioApp extends StatelessWidget {
     super.key,
     required this.library,
     required this.scan,
+    required this.downloads,
     required this.settings,
     this.initialFile,
   });
 
   final LibraryStore library;
   final ScanSession scan;
+  final DownloadStore downloads;
   final SettingsStore settings;
 
   /// A PDF given on the command line, for example by "Open with" on Windows.
@@ -43,16 +47,24 @@ class PocketFolioApp extends StatelessWidget {
       themeMode: settings.themeMode,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: HomeShell(library: library, scan: scan, settings: settings, initialFile: initialFile),
+      home: HomeShell(library: library, scan: scan, downloads: downloads, settings: settings, initialFile: initialFile),
     ),
   );
 }
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.library, required this.scan, required this.settings, this.initialFile});
+  const HomeShell({
+    super.key,
+    required this.library,
+    required this.scan,
+    required this.downloads,
+    required this.settings,
+    this.initialFile,
+  });
 
   final LibraryStore library;
   final ScanSession scan;
+  final DownloadStore downloads;
   final SettingsStore settings;
   final String? initialFile;
 
@@ -128,7 +140,7 @@ class _HomeShellState extends State<HomeShell> {
 
   Future<void> _show(LibraryItem item) => Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => ReaderScreen(item: item, library: widget.library),
+      builder: (_) => ReaderScreen(item: item, library: widget.library, downloads: widget.downloads),
     ),
   );
 
@@ -136,9 +148,11 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final wide = MediaQuery.sizeOf(context).width >= tabletWidth;
-    final body = _tab == 0
-        ? LibraryScreen(library: widget.library, onOpenFile: _pickFile, onScan: _scan, onOpenItem: _openItem)
-        : SettingsScreen(settings: widget.settings);
+    final body = switch (_tab) {
+      0 => LibraryScreen(library: widget.library, onOpenFile: _pickFile, onScan: _scan, onOpenItem: _openItem),
+      1 => DownloadsScreen(downloads: widget.downloads),
+      _ => SettingsScreen(settings: widget.settings),
+    };
     void select(int tab) => setState(() => _tab = tab);
     return CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.keyO, control: true): _pickFile},
@@ -157,6 +171,10 @@ class _HomeShellState extends State<HomeShell> {
                           icon: const Icon(Icons.collections_bookmark_outlined),
                           label: Text(l10n.library),
                         ),
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.download_outlined),
+                          label: Text(l10n.downloads),
+                        ),
                         NavigationRailDestination(icon: const Icon(Icons.tune), label: Text(l10n.settings)),
                       ],
                     ),
@@ -172,6 +190,7 @@ class _HomeShellState extends State<HomeShell> {
                   onDestinationSelected: select,
                   destinations: [
                     NavigationDestination(icon: const Icon(Icons.collections_bookmark_outlined), label: l10n.library),
+                    NavigationDestination(icon: const Icon(Icons.download_outlined), label: l10n.downloads),
                     NavigationDestination(icon: const Icon(Icons.tune), label: l10n.settings),
                   ],
                 ),

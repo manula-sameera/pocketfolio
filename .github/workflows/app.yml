@@ -2,6 +2,11 @@ name: App
 
 on:
   push:
+    branches: [main, phase-1-viewer]
+    paths-ignore: ['docs/**', 'prototypes/**', '**.md']
+  # A pull request can read the saved test key of the branch it goes into, so its test build installs over the last one.
+  pull_request:
+    branches: [phase-1-viewer]
     paths-ignore: ['docs/**', 'prototypes/**', '**.md']
   workflow_dispatch:
 
@@ -34,7 +39,21 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output none --set-exit-if-changed lib test
       - run: flutter analyze
+      - name: Build the text recognition engine and get its languages
+        run: |
+          sudo apt-get install -y -q ninja-build
+          cmake -S native/ocr -B build/ocr -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/ocr
+          mkdir build/languages
+          source=$(grep -ohE "https://raw[^']+" lib/downloads/catalog.dart)
+          for language in sin eng; do
+            curl -sSfL -o build/languages/$language.traineddata \
+              "$source/$language.traineddata"
+          done
       - run: flutter test
+        env:
+          POCKETFOLIO_OCR_LIBRARY: ${{ github.workspace }}/build/ocr/libpocketfolio_ocr.so
+          POCKETFOLIO_LANGUAGES: ${{ github.workspace }}/build/languages
 
   android:
     runs-on: ubuntu-latest
@@ -67,9 +86,11 @@ jobs:
           cd build/app/outputs/flutter-apk
           for apk in app-*-release.apk; do
             ls -l "$apk"
+            unzip -v "$apk" 'lib/*' | awk '{print $1, $3, $8}'
+            "$tools/apksigner" verify --print-certs "$apk" | grep SHA-256
             "$tools/aapt2" dump badging "$apk" | grep -E "^package|dkVersion|uses-permission|native-code"
-            if "$tools/aapt2" dump permissions "$apk" | grep -qE "android.permission.(INTERNET|ACCESS_NETWORK_STATE)"; then
-              echo "The app must not ask for network access yet."; exit 1
+            if "$tools/aapt2" dump permissions "$apk" | grep -qE "ACCESS_NETWORK_STATE|MICROPHONE|RECORD_AUDIO|STORAGE|LOCATION"; then
+              echo "The app asks for a permission that it does not need."; exit 1
             fi
           done
           "$tools/zipalign" -c -P 16 4 app-arm64-v8a-release.apk

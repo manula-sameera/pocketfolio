@@ -15,7 +15,11 @@ Components marked "In the app" are included. Some others are used in the prototy
 | [CameraX](https://developer.android.com/jetpack/androidx/releases/camera) 1.6.2 (camera2, lifecycle, view) | The camera on Android | Apache 2.0 | In the app, with its licence. The [project's licence file](https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt) is checked. Each part's own package file for 1.6.2 also names Apache 2.0, as printed by the Android build |
 | [libyuv](https://chromium.googlesource.com/libyuv/libyuv/), inside CameraX's core part | Picture conversion | BSD 3-Clause | In the app, with its licence. Licence text taken from a [GitHub copy](https://github.com/lemenkov/libyuv/blob/main/LICENSE) of the project |
 | [image](https://pub.dev/packages/image) 4.14.0 | Writing JPEG files | MIT | In the app. Licence file checked |
-| [Tesseract4Android](https://github.com/adaptech-cz/Tesseract4Android) | OCR on Android | Apache 2.0 | Seen on a fork's page |
+| [Tesseract](https://github.com/tesseract-ocr/tesseract/tree/5.5.6) 5.5.6 | Reading text | Apache 2.0 | In the app, with its licence. Licence file checked |
+| Tesseract's empty font, `tessdata/pdf.ttf` in the same version | Invisible text in PDFs | Apache 2.0 | In the app as `assets/fonts/Invisible.ttf`. Covered by the same licence file |
+| [Leptonica](https://github.com/DanBloomberg/leptonica/tree/1.87.0) 1.87.0 | Picture handling inside Tesseract | BSD 2-Clause | In the app, with its licence. Licence file checked |
+| [Tesseract language files](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd), `eng` and `sin`, commit 8741641 | Optional downloads | Apache 2.0 | Not in the app. Unchanged copies with the licence are on the `downloads` branch. Licence file checked |
+| [crypto](https://pub.dev/packages/crypto) 3.0.8 | Checking downloaded files | BSD 3-Clause | In the app. Licence file checked |
 | [Tesseract data](https://github.com/tesseract-ocr/tessdata_best) | OCR model | Apache 2.0 | Licence file checked |
 | [flutter_onnxruntime](https://pub.dev/packages/flutter_onnxruntime) | Running OCR models | MIT | Seen on its package page |
 | [LightOnOCR-2-1B Sinhala](https://huggingface.co/avishadilhara/sinhala-lightonocr-2-1b-Qlora) | Optional OCR model | Apache 2.0 | Seen on its model page. Base model to confirm |

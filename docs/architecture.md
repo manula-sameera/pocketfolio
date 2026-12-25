@@ -20,11 +20,14 @@ The interface never calls an engine directly, with one exception: the reader use
 | `lib/library/` | The list of recent files, saved as `library.json` in the app's own folder, and its screen |
 | `lib/scan/` | The scan in progress, the live camera, the large preview and the corner editor. `steady_page.dart` decides when to take a photo |
 | `lib/reader/` | Viewer, search, page thumbnails and password prompt |
+| `lib/ocr/` | Reads text from pages, shows it for correction and saves it. See [reading-text.md](reading-text.md) |
+| `lib/downloads/` | The list of optional files, the downloader and its screen. The only part that uses the internet |
+| `native/ocr/` | Builds Tesseract and Leptonica for all platforms |
 | `lib/pages/` | The page editor: reorder, turn, remove, add and split off pages |
 | `lib/markup/` | The marking screen: highlights, drawings and notes. Nothing is written until the user saves |
 | `lib/widgets/` | Dialogs used by more than one screen |
 | `lib/settings/` | Theme choice and settings screen |
-| `lib/engine/` | Reads a PDF's page count and first page for the library. Writes changed page lists to a new PDF. Reads, adds and removes marks. Decodes photos, cleans up scanned pages and writes them to a PDF |
+| `lib/engine/` | Reads a PDF's page count and first page for the library. Writes changed page lists to a new PDF. Reads, adds and removes marks. Adds invisible text. Decodes photos, cleans up scanned pages and writes them to a PDF |
 | `lib/l10n/` | Interface text |
 
 ## Components
@@ -55,4 +58,4 @@ Interface text is stored in Flutter's ARB translation files, with English as the
 
 ## Downloads
 
-A list in the repository gives each optional file's name, version, size, licence, address and SHA-256 value. The app saves a file only if its SHA-256 value matches. No document data is sent.
+`lib/downloads/catalog.dart` gives each optional file's name, size, address and SHA-256 value. The files are on the `downloads` branch of this repository, and the address names a fixed commit. Versions and licences are in [third-party.md](third-party.md). The app keeps a file only if its size and SHA-256 value match. A file that the user already has can be added without the internet. No document data is sent.
