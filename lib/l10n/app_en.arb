@@ -184,7 +184,7 @@
   "themeDark": "Dark",
   "privacy": "Privacy",
   "privacyTitle": "Your documents stay on this device",
-  "privacyBody": "The app uses the internet only for downloads that you choose.",
+  "privacyBody": "The app uses the internet only for downloads that you choose and to look for app updates.",
   "downloads": "Downloads",
   "downloadsIntro": "Add only what you need. Everything works offline after that.",
   "readingText": "Reading text",
@@ -285,5 +285,24 @@
   "formFailed": "The form could not be opened.",
   "formProtected": "The owner of this document does not allow it to be filled in.",
   "formFound": "This document is a form. You can fill it in on your device.",
-  "fillIn": "Fill in"
+  "fillIn": "Fill in",
+  "updates": "Updates",
+  "automaticUpdates": "Look for updates automatically",
+  "automaticUpdatesBody": "Once a day, when the app is open. No document data is sent.",
+  "checkForUpdates": "Check for updates",
+  "checkingForUpdates": "Checking…",
+  "upToDate": "You have the latest version.",
+  "updateCheckFailed": "Could not check for updates. Check your connection and try again.",
+  "updateFound": "Version {version} is available.",
+  "@updateFound": {"placeholders": {"version": {"type": "String"}}},
+  "updateTitle": "Update available",
+  "updateBody": "Version {version} is available ({size}). You have version {current}.",
+  "@updateBody": {
+    "placeholders": {"version": {"type": "String"}, "size": {"type": "String"}, "current": {"type": "String"}}
+  },
+  "updateNoteAndroid": "Android asks you to confirm. The first time, it also asks you to allow installs from this app. Your documents are kept.",
+  "updateNoteWindows": "The app closes to update and then opens again. Your documents are kept.",
+  "updateInstallFailed": "The update could not be started. Try again.",
+  "updateNow": "Update",
+  "later": "Later"
 }

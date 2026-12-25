@@ -21,6 +21,8 @@ Components marked "In the app" are included. Some others are used in the prototy
 | [Leptonica](https://github.com/DanBloomberg/leptonica/tree/1.87.0) 1.87.0 | Picture handling inside Tesseract | BSD 2-Clause | In the app, with its licence. Licence file checked |
 | [Tesseract language files](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd), `eng` and `sin`, commit 8741641 | Optional downloads | Apache 2.0 | Not in the app. Unchanged copies with the licence are on the `downloads` branch. Licence file checked |
 | [crypto](https://pub.dev/packages/crypto) 3.0.8 | Checking downloaded files | BSD 3-Clause | In the app. Licence file checked |
+| [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7.1, from the GitHub Actions Windows image | Windows installer | [Inno Setup License](https://jrsoftware.org/files/is/license.txt) | Its setup program is part of the installer. Licence file of the project's main branch checked. It allows any use and asks that its notices stay |
+| Microsoft Visual C++ runtime, from the GitHub Actions Windows image | Needed by the Windows app | Microsoft Visual Studio terms | Beside the Windows app. Unchanged files that Microsoft [lists as redistributable](https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution). To confirm |
 | [Tesseract data](https://github.com/tesseract-ocr/tessdata_best) | OCR model | Apache 2.0 | Licence file checked |
 | [flutter_onnxruntime](https://pub.dev/packages/flutter_onnxruntime) | Running OCR models | MIT | Seen on its package page |
 | [LightOnOCR-2-1B Sinhala](https://huggingface.co/avishadilhara/sinhala-lightonocr-2-1b-Qlora) | Optional OCR model | Apache 2.0 | Seen on its model page. Base model to confirm |

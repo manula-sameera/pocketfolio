@@ -4,6 +4,11 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | The app looks for a newer release once a day and offers to install it. This can be turned off. Replaces using the internet for optional downloads only | Manula asked for updates from the repository's releases on Android and Windows. No document data is sent |
+| 2026-12-25 | Every pull request that changes the app raises its version, and merging into `main` publishes a release | Manula asked for it, because the app looks for updates. `pubspec.yaml` is the only place that holds the version, and a check enforces it |
+| 2026-12-25 | The app reads a small `update.json` from the newest release, not GitHub's programming interface | That interface allows 60 requests an hour for each internet address, and mobile networks share addresses between many phones |
+| 2026-12-25 | Windows gets an Inno Setup installer for the current user, which also installs updates. Replaces the folder of files | A running program cannot replace its own files. Manula suggested Inno Setup |
+| 2026-12-25 | Android builds are signed with a permanent key kept in the repository's secrets. Replaces the test key | Android installs an update only if its key is the same. The test key could be read by any pull request build. Apps signed with it must be removed once |
 | 2026-12-25 | Tesseract's rule for throwing away dirty rows is set back to its older, milder value | The new value lost whole Sinhala lines without a sign |
 | 2026-12-25 | Our own Sinhala model runs on a small engine of our own, not on ONNX Runtime | The model needs only two kinds of step. The app stays light, and the answers are the same |
 | 2026-12-25 | While our Sinhala model is tested, the user adds its file by hand. It is in no commit and no build | Manula has not decided to publish it. The normal signed app can be used for the test |

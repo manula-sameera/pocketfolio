@@ -1,7 +1,7 @@
 name: pocketfolio
 description: A lightweight PDF reader, scanner and editor. Documents stay on the device.
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.1.2+3
 
 environment:
   sdk: ^3.14.4
@@ -35,6 +35,8 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    # The app reads its own version from this file.
+    - pubspec.yaml
     - assets/licenses/
     - assets/fonts/Invisible.ttf
   fonts:

@@ -17,6 +17,8 @@ import 'scan/scan_session.dart';
 import 'settings/settings_screen.dart';
 import 'settings/settings_store.dart';
 import 'theme.dart';
+import 'updates/update_dialog.dart';
+import 'updates/update_store.dart';
 
 class PocketFolioApp extends StatelessWidget {
   const PocketFolioApp({
@@ -25,6 +27,7 @@ class PocketFolioApp extends StatelessWidget {
     required this.scan,
     required this.downloads,
     required this.settings,
+    required this.updates,
     this.initialFile,
   });
 
@@ -32,6 +35,7 @@ class PocketFolioApp extends StatelessWidget {
   final ScanSession scan;
   final DownloadStore downloads;
   final SettingsStore settings;
+  final UpdateStore updates;
 
   /// A PDF given on the command line, for example by "Open with" on Windows.
   final String? initialFile;
@@ -47,7 +51,14 @@ class PocketFolioApp extends StatelessWidget {
       themeMode: settings.themeMode,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: HomeShell(library: library, scan: scan, downloads: downloads, settings: settings, initialFile: initialFile),
+      home: HomeShell(
+        library: library,
+        scan: scan,
+        downloads: downloads,
+        settings: settings,
+        updates: updates,
+        initialFile: initialFile,
+      ),
     ),
   );
 }
@@ -59,6 +70,7 @@ class HomeShell extends StatefulWidget {
     required this.scan,
     required this.downloads,
     required this.settings,
+    required this.updates,
     this.initialFile,
   });
 
@@ -66,6 +78,7 @@ class HomeShell extends StatefulWidget {
   final ScanSession scan;
   final DownloadStore downloads;
   final SettingsStore settings;
+  final UpdateStore updates;
   final String? initialFile;
 
   @override
@@ -76,14 +89,38 @@ class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
   bool _picking = false;
 
+  /// An update was found by itself and the user has not been asked about it yet.
+  bool _updateToOffer = false;
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_lookForUpdate()));
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_lookForUpdate()));
     if (widget.initialFile case final path?) {
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_addAndOpen(path)));
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_resumeScan()));
     }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _lookForUpdate() async {
+    if (await widget.updates.checkIfDue()) _updateToOffer = true;
+    _offerUpdate();
+  }
+
+  /// Asks only on the main screen, so a document or a scan is never interrupted.
+  void _offerUpdate() {
+    if (!_updateToOffer || !mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    _updateToOffer = false;
+    unawaited(showUpdateDialog(context, widget.updates));
   }
 
   /// Reopens a scan that was cut off, including a photo taken while Android had closed the app.
@@ -98,7 +135,8 @@ class _HomeShellState extends State<HomeShell> {
         builder: (_) => ScanScreen(session: widget.scan, library: widget.library, initialPhotos: photos),
       ),
     );
-    if (item != null && mounted) await _show(item);
+    if (item != null && mounted) return _show(item);
+    _offerUpdate();
   }
 
   void _message(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -138,11 +176,14 @@ class _HomeShellState extends State<HomeShell> {
     if (mounted) await _show(opened);
   }
 
-  Future<void> _show(LibraryItem item) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => ReaderScreen(item: item, library: widget.library, downloads: widget.downloads),
-    ),
-  );
+  Future<void> _show(LibraryItem item) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ReaderScreen(item: item, library: widget.library, downloads: widget.downloads),
+      ),
+    );
+    _offerUpdate();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +192,7 @@ class _HomeShellState extends State<HomeShell> {
     final body = switch (_tab) {
       0 => LibraryScreen(library: widget.library, onOpenFile: _pickFile, onScan: _scan, onOpenItem: _openItem),
       1 => DownloadsScreen(downloads: widget.downloads),
-      _ => SettingsScreen(settings: widget.settings),
+      _ => SettingsScreen(settings: widget.settings, updates: widget.updates),
     };
     void select(int tab) => setState(() => _tab = tab);
     return CallbackShortcuts(
