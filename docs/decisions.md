@@ -1,0 +1,22 @@
+# Decisions
+
+Newest first. An entry is never rewritten. A later entry replaces it.
+
+| Date | Decision | Reason or note |
+| --- | --- | --- |
+| 2026-12-25 | UI is designed and reviewed before app screens are built | Requested by Manula |
+| 2026-12-25 | The interface is responsive. Windows and web are evaluated as targets | Result: Windows from phase 1, web after phase 2 |
+| 2026-12-25 | The app may use the internet, for optional downloads from a public GitHub repository | Keeps the base app small. Documents stay on the device |
+| 2026-12-25 | DOCX and XLSX exports must look like the PDF, not contain text only | Exact layout is the default mode |
+| 2026-12-25 | English menus now, built so that any language can be added | |
+| 2026-12-25 | Certificate signatures are in scope, in a later phase | Planned for phase 5 |
+| 2026-12-25 | OCR may use any suitable model, from Hugging Face or elsewhere | Each model's licence is checked first |
+| 2026-12-25 | Manula checks Sinhala text for the OCR test where needed | Used for pages with no public corrected text |
+| 2026-12-25 | All documentation is kept in this repository and updated with the work | |
+| 2026-12-25 | MIT licence | Chosen by Manula |
+| 2026-12-25 | Name: PocketFolio | Google Play has similar names, and no trademark check was made |
+| 2026-12-25 | Flutter, with Android released first. Android 8 or later, which may be raised for a feature | |
+| 2026-12-25 | First editing versions add text and cover-and-replace. True text editing comes in phase 5 | |
+| 2026-12-25 | OCR covers printed text from scans and photographs | Handwriting is taken as out of scope |
+| 2026-12-25 | OCR test pages come from public sources first | Manula supplies pages if those fall short |
+| 2026-12-25 | PDFium instead of MuPDF | MuPDF is AGPL or paid, which does not fit an MIT app |

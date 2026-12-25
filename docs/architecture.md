@@ -1,0 +1,43 @@
+# Architecture
+
+Proposed on 25 December 2026. The prototypes may change it.
+
+## Layers
+
+| Layer | Contents | Shared between platforms |
+| --- | --- | --- |
+| Interface | Flutter screens, responsive layout, translation files | Yes |
+| App logic (Dart) | Open documents, undo history, downloads, export jobs | Yes |
+| Engine interface (Dart) | One set of functions for PDF, shaping, OCR and image cleanup | Yes |
+| Engines | PDFium, HarfBuzz, OpenCV, Tesseract or ONNX Runtime | Same source, built per platform |
+
+The interface never calls an engine directly. This matters for the web: Android and Windows call native code through Dart FFI, but the web needs a WebAssembly build of the same code.
+
+## Components
+
+| Need | Choice | Notes |
+| --- | --- | --- |
+| Viewing and page changes | pdfrx | Android, iOS, Windows, macOS, Linux and web |
+| Annotations, forms, new text | PDFium called directly | pdfrx's page does not list these features |
+| Sinhala shaping | HarfBuzz | PDFium does not shape text, and [its developers point to HarfBuzz](https://groups.google.com/g/pdfium/c/pwtg4PBZekU) |
+| New Sinhala text | PDFium [custom font map](https://pdfium.googlesource.com/pdfium/+/refs/heads/chromium/6277%5E%21) | Tested in prototype 2 |
+| Page edge detection and cleanup | OpenCV | Works on every platform. Google's scanner needs Google Play services, so it cannot serve Windows or web |
+| OCR | See [ocr.md](ocr.md) | |
+
+## Responsive layout
+
+| Window width | Layout |
+| --- | --- |
+| Under 600 | Bottom navigation. Tools open as a bottom sheet |
+| 600 to 1023 | Navigation rail. Page thumbnails can be shown beside the document |
+| 1024 and up | Side navigation, thumbnails, document and tool panel together. Keyboard and mouse supported |
+
+Widths are in logical pixels. The layout follows the window, not the device type, so a resized desktop window or a split screen also works.
+
+## Languages
+
+Interface text is stored in Flutter's ARB translation files, with English as the source. Layouts must allow longer text and right-to-left languages. To add a language, add one file.
+
+## Downloads
+
+A list in the repository gives each optional file's name, version, size, licence, address and SHA-256 value. The app saves a file only if its SHA-256 value matches. No document data is sent.
