@@ -59,13 +59,20 @@ def main():
 
     for kind in ("scan", "photo", "photo_clean", "scan_clean"):
         (args.out / kind).mkdir(parents=True, exist_ok=True)
+    # Some data sets mark the part of the page that the reference text covers.
+    columns = [args.group, args.text, args.image]
+    if "crop" in pq.ParquetFile(args.parquet[0]).schema_arrow.names:
+        columns.append("crop")
     pages = []
-    for file, number, row in rows_of(args.parquet, [args.group, args.text, args.image]):
+    for file, number, row in rows_of(args.parquet, columns):
         if (file, number) not in chosen:
             continue
         page_id = f"{args.name}-{len(pages):03d}"
         data = np.frombuffer(row[args.image]["bytes"], np.uint8)
         scan = cv2.imdecode(data, cv2.IMREAD_COLOR)
+        if row.get("crop"):
+            left, top, right, bottom = map(int, row["crop"])
+            scan = scan[top:bottom, left:right]
         photo = simulate_photo(scan, args.seed + len(pages))
         for kind, image in (("scan", scan), ("photo", photo),
                             ("scan_clean", clean(scan)), ("photo_clean", clean(photo))):

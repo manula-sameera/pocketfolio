@@ -9,7 +9,7 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
-from metrics import errors, interval, rate
+from metrics import body_errors, errors, interval, rate
 
 
 def load_pages(folder):
@@ -18,14 +18,17 @@ def load_pages(folder):
     return [json.loads(line) for line in lines]
 
 
-def score(run, pages, keep_joiners):
+def score(run, pages, keep_joiners, whole_page, header_sets):
     missing = [p["id"] for p in pages if not (run / f"{p['id']}.txt").exists()]
     if missing:
         raise SystemExit(f"{run} has no result for {len(missing)} pages: {missing[:5]}")
     sets = defaultdict(list)
     for page in pages:
         text = (run / f"{page['id']}.txt").read_text(encoding="utf-8")
-        result = errors(page["text"], text, keep_joiners)
+        if whole_page:
+            result = errors(page["text"], text, keep_joiners)
+        else:
+            result = body_errors(page["text"], text, page["set"] in header_sets, keep_joiners)
         sets[page["set"]].append(result)
         sets["all"].append(result)
     return sets
@@ -37,6 +40,10 @@ def main():
     parser.add_argument("--pages", type=Path, default=Path("work/pages"))
     parser.add_argument("--keep-joiners", action="store_true",
                         help="count a missing or extra joiner as an error")
+    parser.add_argument("--whole-page", action="store_true",
+                        help="also count running headers and page numbers")
+    parser.add_argument("--header-sets", nargs="*", default=["acts"],
+                        help="sets whose reference text includes the running header")
     args = parser.parse_args()
 
     pages = load_pages(args.pages)
@@ -46,7 +53,8 @@ def main():
     for run in args.runs:
         stats_file = run / "stats.json"
         stats = json.loads(stats_file.read_text()) if stats_file.exists() else {}
-        for name, results in score(run, pages, args.keep_joiners).items():
+        for name, results in score(run, pages, args.keep_joiners, args.whole_page,
+                                   args.header_sets).items():
             ids = [p["id"] for p in pages if name in ("all", p["set"])]
             timed = [stats[i] for i in ids if i in stats]
             seconds = f"{statistics.mean(s['seconds'] for s in timed):.1f}" if timed else "-"

@@ -8,11 +8,16 @@ from rapidfuzz.distance import Levenshtein
 # Joiners change how a conjunct is drawn, but many typed references omit them.
 _JOINERS = dict.fromkeys([0x200C, 0x200D])
 _INVISIBLE = dict.fromkeys([0x200B, 0x2060, 0xFEFF, 0x00AD])
+# Some references and models write footnote marks as raised digits and bold as **bold**.
+_RAISED = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
+# Fonts draw both kinds of quotation mark alike, and references mix them.
+_QUOTES = str.maketrans("“”„‘’‚`", "\"\"\"''''")
 
 
 def normalise(text, keep_joiners=False):
-    """NFC, without invisible characters, with each run of whitespace as one space."""
-    text = unicodedata.normalize("NFC", text).translate(_INVISIBLE)
+    """NFC, without invisible characters or bold marks, with whitespace runs as one space."""
+    text = unicodedata.normalize("NFC", text).translate(_INVISIBLE).translate(_RAISED)
+    text = text.translate(_QUOTES).replace("**", "")
     if not keep_joiners:
         text = text.translate(_JOINERS)
     return re.sub(r"\s+", " ", text).strip()
@@ -28,6 +33,21 @@ def errors(reference, prediction, keep_joiners=False):
         "word_edits": Levenshtein.distance(ref.split(), hyp.split()),
         "words": len(ref.split()),
     }
+
+
+def body_errors(reference, prediction, reference_header, keep_joiners=False, margin=3):
+    """Like errors(), but without the running header and page number.
+
+    Some references include them and others do not. If the reference has a header, it is
+    its first paragraph and is removed. The prediction may lose up to `margin` lines at
+    the top and at the bottom, whichever cut fits the reference best.
+    """
+    if reference_header:
+        reference = reference.strip().split("\n\n", 1)[1]
+    lines = [line for line in prediction.splitlines() if line.strip()]
+    cuts = [errors(reference, "\n".join(lines[top:len(lines) - bottom]), keep_joiners)
+            for top in range(margin + 1) for bottom in range(margin + 1)]
+    return min(cuts, key=lambda cut: cut["char_edits"])
 
 
 def rate(pages, unit="char"):

@@ -1,6 +1,6 @@
 import unittest
 
-from metrics import errors, normalise, rate
+from metrics import body_errors, errors, normalise, rate
 
 
 class MetricsTest(unittest.TestCase):
@@ -14,6 +14,15 @@ class MetricsTest(unittest.TestCase):
 
     def test_split_vowel_equals_single_vowel(self):
         self.assertEqual(normalise("ක\u0dd9\u0dcf"), normalise("ක\u0ddc"))
+
+    def test_bold_and_raised_digits_are_not_errors(self):
+        self.assertEqual(normalise("**ලංකා**¹"), normalise("ලංකා1"))
+
+    def test_running_header_is_left_out(self):
+        page = "12 පනත\n\nලංකා රජය\nනීතිය"
+        self.assertEqual(body_errors(page, "ලංකා රජය\nනීතිය", True)["char_edits"], 0)
+        self.assertEqual(body_errors("ලංකා රජය\nනීතිය", page + "\n12", False)["char_edits"], 0)
+        self.assertEqual(body_errors("ලංකා රජය\nනීතිය", "ලංක රජය\nනීතිය", False)["char_edits"], 1)
 
     def test_known_counts(self):
         result = errors("ලංකා රජය", "ලංක රජය")
