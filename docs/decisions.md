@@ -4,6 +4,11 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | The small Sinhala model will be published after a good test on a phone | Manula left the choice to Claude. It makes far fewer errors than Tesseract. A published file cannot be taken back, so the phone test comes first |
+| 2026-12-25 | The small Sinhala model was trained a third time, without one more book. This replaces the second model | A fuller check found "Non-commercial distribution" in that book. The error stayed the same. See [ocr.md](ocr.md#rights-to-the-training-data) |
+| 2026-12-25 | Tesseract 5.4 and later is used with `textord_noise_normratio` set to 6 | With the default, real Sinhala lines are lost without a sign. See [ocr.md](ocr.md#settings-for-tesseract) |
+| 2026-12-25 | The small Sinhala model was trained again without the books marked "Non-commercial distribution" | The error stayed the same: 1.5% on scans, 3.9% on simulated photographs. Its use in the app is not decided yet |
+| 2026-12-25 | The first small Sinhala model is for measuring only and is not published | Ten of its training books are printed with "Non-commercial distribution". A version without them is trained next. See [ocr.md](ocr.md#our-own-small-model) |
 | 2026-12-25 | New text uses one font, Noto Sans Sinhala, in its version with Latin letters. The hinting is left out | It has both scripts, so mixed lines look even. The usual version lacks £, €, • and accented letters. Hinting is only for small old screens and would nearly double the size |
 | 2026-12-25 | Text is shaped by HarfBuzz through our own small library in `native/text/`. Replaces harfbuzz_ffi | 0.3 MB instead of 3.3 MB on Linux, because it has only the few functions that are needed |
 | 2026-12-25 | Replacing text covers the old text with the colour of the paper. The app says that the old text stays in the file | True text editing comes in phase 5. A cover is not redaction, and people must not mistake it for that |

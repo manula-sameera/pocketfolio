@@ -65,6 +65,26 @@ The two LightOnOCR models are read in two steps, because this was the fastest wa
 
    Add `--adapter ADAPTER` for the Acts model.
 
+## Our own small model
+
+`small_model/` trains a line reader and tests it. Tesseract finds the lines on each page.
+
+1. Install `requirements-small.txt`. Download `lines.jsonl` and the image archives of the main set of [sinhala-pali-ocr-lines](https://huggingface.co/datasets/pathnirvana/sinhala-pali-ocr-lines) into one folder, and the **training** files of the Acts set.
+2. Cut and pack the lines, then train. Both need no graphics card.
+
+   ```
+   python3 small_model/lines.py --lines LINES_FOLDER --acts ACTS_TRAINING_FILES
+   python3 small_model/train.py --minutes 100
+   ```
+
+3. Read the test pages and score them as above. Use `scan_clean` or `photo_clean`.
+
+   ```
+   python3 small_model/read.py --kind scan_clean --out work/runs/own-scan_clean
+   ```
+
+4. Convert the model for the app with `python3 small_model/export.py`.
+
 ## How errors are counted
 
 - Character error is the number of wrong, missing and extra characters divided by the length of the correct text, over all pages together.
