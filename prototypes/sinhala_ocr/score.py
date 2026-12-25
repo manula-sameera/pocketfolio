@@ -35,7 +35,8 @@ def score(run, pages, keep_joiners, whole_page, header_sets):
         raise SystemExit(f"{run} has no result for {len(missing)} pages: {missing[:5]}")
     sets = defaultdict(list)
     for page in pages:
-        text = (run / f"{page['id']}.txt").read_text(encoding="utf-8")
+        # A model that writes byte tokens can leave half a letter behind.
+        text = (run / f"{page['id']}.txt").read_text(encoding="utf-8", errors="replace")
         if whole_page:
             result = errors(page["text"], text, keep_joiners)
         else:
