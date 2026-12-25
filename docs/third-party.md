@@ -10,7 +10,8 @@ Components marked "In the app" are included. Some others are used in the prototy
 | [HarfBuzz](https://github.com/harfbuzz/harfbuzz/blob/14.4.0/COPYING) 14.4.0 | Text shaping | Old MIT | Licence file checked. harfbuzz_ffi does not include this file, so the app must add it to its licence page |
 | [harfbuzz_ffi](https://pub.dev/packages/harfbuzz_ffi) 0.5.1 | Calls HarfBuzz from Dart and builds it for each platform | MIT | Licence file checked |
 | [ffi](https://pub.dev/packages/ffi) 2.2.0 | Memory helpers for native calls | BSD 3-Clause | Licence file checked |
-| OpenCV | Image cleanup | Apache 2.0 | To confirm |
+| [image_picker](https://pub.dev/packages/image_picker) 1.2.4 | Opening the camera app and choosing photos | BSD 3-Clause and Apache 2.0 | In the app. Licence file checked |
+| [image](https://pub.dev/packages/image) 4.14.0 | Writing JPEG files | MIT | In the app. Licence file checked |
 | [Tesseract4Android](https://github.com/adaptech-cz/Tesseract4Android) | OCR on Android | Apache 2.0 | Seen on a fork's page |
 | [Tesseract data](https://github.com/tesseract-ocr/tessdata_best) | OCR model | Apache 2.0 | Licence file checked |
 | [flutter_onnxruntime](https://pub.dev/packages/flutter_onnxruntime) | Running OCR models | MIT | Seen on its package page |

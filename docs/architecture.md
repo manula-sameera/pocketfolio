@@ -9,7 +9,7 @@ Proposed on 25 December 2026. The prototypes may change it.
 | Interface | Flutter screens, responsive layout, translation files | Yes |
 | App logic (Dart) | Open documents, undo history, downloads, export jobs | Yes |
 | Engine interface (Dart) | One set of functions for PDF, shaping, OCR and image cleanup | Yes |
-| Engines | PDFium, HarfBuzz, OpenCV, Tesseract or ONNX Runtime | Same source, built per platform |
+| Engines | PDFium, HarfBuzz, Tesseract or ONNX Runtime | Same source, built per platform |
 
 The interface never calls an engine directly, with one exception: the reader uses pdfrx's viewer widget, which already works on every platform. This matters for the web: Android and Windows call native code through Dart FFI, but the web needs a WebAssembly build of the same code.
 
@@ -18,9 +18,10 @@ The interface never calls an engine directly, with one exception: the reader use
 | Folder | Contents |
 | --- | --- |
 | `lib/library/` | The list of recent files, saved as `library.json` in the app's own folder, and its screen |
+| `lib/scan/` | The scan in progress, its pages and the corner editor |
 | `lib/reader/` | Viewer, search, page thumbnails and password prompt |
 | `lib/settings/` | Theme choice and settings screen |
-| `lib/engine/` | Reads a PDF's page count and draws its first page once, for the library |
+| `lib/engine/` | Reads a PDF's page count and first page for the library. Decodes photos, cleans up scanned pages and writes them to a PDF |
 | `lib/l10n/` | Interface text |
 
 ## Components
@@ -31,7 +32,7 @@ The interface never calls an engine directly, with one exception: the reader use
 | Annotations, forms, new text | PDFium called directly | pdfrx's page does not list these features |
 | Sinhala shaping | HarfBuzz | PDFium does not shape text, and [its developers point to HarfBuzz](https://groups.google.com/g/pdfium/c/pwtg4PBZekU) |
 | New Sinhala text | PDFium [custom font map](https://pdfium.googlesource.com/pdfium/+/refs/heads/chromium/6277%5E%21), with one glyph per letter cluster | Works in prototype 2. See [sinhala-pdf.md](sinhala-pdf.md) |
-| Page edge detection and cleanup | OpenCV | Works on every platform. Google's scanner needs Google Play services, so it cannot serve Windows or web |
+| Page edge detection and cleanup | Own Dart code in `lib/engine/page_image.dart` | Finds paper that is lighter than its background. When it finds none, the user drags the corners. Google's scanner needs Google Play services, so it cannot serve Windows or web |
 | OCR | See [ocr.md](ocr.md) | |
 
 ## Responsive layout

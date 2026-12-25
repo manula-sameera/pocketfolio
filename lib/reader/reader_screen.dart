@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -101,6 +103,21 @@ class _ReaderScreenState extends State<ReaderScreen> {
       ),
     );
     if (page != null) _goTo(page);
+  }
+
+  Future<void> _saveCopy(AppLocalizations l10n) async {
+    String? message;
+    try {
+      final saved = await FilePicker.saveFileFromStream(
+        fileName: widget.item.name,
+        data: File(widget.item.path).openRead().map(Uint8List.fromList),
+        mimeType: 'application/pdf',
+      );
+      if (saved != null) message = l10n.copySaved;
+    } on Exception {
+      message = l10n.copyFailed;
+    }
+    if (message != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -226,6 +243,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
           tooltip: l10n.searchDocument,
           onPressed: document == null ? null : _openSearch,
           icon: const Icon(Icons.search),
+        ),
+        IconButton(
+          tooltip: l10n.saveCopy,
+          onPressed: document == null ? null : () => unawaited(_saveCopy(l10n)),
+          icon: const Icon(Icons.save_alt),
         ),
         const SizedBox(width: 4),
       ],

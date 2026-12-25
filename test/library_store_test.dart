@@ -95,6 +95,19 @@ void main() {
     expect(file.existsSync(), isTrue);
   });
 
+  test('a document made in the app is copied on desktop too, and marked as the only copy', () async {
+    final library = store(copyFiles: false);
+    await library.load();
+    final file = await source('scan.pdf', 'scan');
+    await library.addCreated(file.path, 'My scan.pdf');
+    await file.delete();
+    final reopened = store(copyFiles: false);
+    await reopened.load();
+    final item = reopened.items.single;
+    expect((item.name, item.onlyCopy, item.ownsFile), ('My scan.pdf', true, true));
+    expect(await File(item.path).readAsString(), 'scan');
+  });
+
   test('a damaged list is set aside', () async {
     final app = await Directory(p.join(root.path, 'app')).create();
     await File(p.join(app.path, 'library.json')).writeAsString('{not json');

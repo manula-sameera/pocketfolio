@@ -43,6 +43,9 @@ class AppColors extends ThemeExtension<AppColors> {
     danger: Color(0xFFFF9D91),
   );
 
+  /// Marks page edges over a photo, in both themes.
+  static const highlight = Color(0xFFF5B82E);
+
   static AppColors of(BuildContext context) => Theme.of(context).extension<AppColors>()!;
 
   @override
@@ -92,6 +95,15 @@ ThemeData buildTheme(Brightness brightness) {
     dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(minimumSize: const Size(64, 48), shape: rounded, textStyle: label),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(64, 48),
+        shape: rounded,
+        side: BorderSide(color: c.line),
+        backgroundColor: c.surface,
+        textStyle: label,
+      ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(minimumSize: const Size(64, 48), textStyle: label),

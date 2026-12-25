@@ -8,10 +8,17 @@ import 'library_store.dart';
 enum _ItemAction { remove }
 
 class LibraryScreen extends StatefulWidget {
-  const LibraryScreen({super.key, required this.library, required this.onOpenFile, required this.onOpenItem});
+  const LibraryScreen({
+    super.key,
+    required this.library,
+    required this.onOpenFile,
+    required this.onScan,
+    required this.onOpenItem,
+  });
 
   final LibraryStore library;
   final VoidCallback onOpenFile;
+  final VoidCallback onScan;
   final ValueChanged<LibraryItem> onOpenItem;
 
   @override
@@ -28,7 +35,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         context: context,
         builder: (context) => AlertDialog(
           title: Text(l10n.removeCopyTitle(item.name)),
-          content: Text(l10n.removeCopyBody),
+          content: Text(item.onlyCopy ? l10n.removeOnlyCopyBody : l10n.removeCopyBody),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
             FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.remove)),
@@ -48,7 +55,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         listenable: widget.library,
         builder: (context, _) {
           final all = widget.library.items;
-          if (all.isEmpty) return _EmptyLibrary(onOpenFile: widget.onOpenFile);
+          if (all.isEmpty) return _EmptyLibrary(onOpenFile: widget.onOpenFile, onScan: widget.onScan);
           final query = _query.toLowerCase();
           final items = [
             for (final item in all)
@@ -57,8 +64,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
           return LayoutBuilder(
             builder: (context, constraints) {
               final wide = constraints.maxWidth >= tabletWidth;
+              final roomy = constraints.maxWidth >= 900;
               final side = wide ? 32.0 : 20.0;
-              final title = Text(l10n.appName, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w700));
+              final title = Text(
+                l10n.appName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w700),
+              );
               final search = TextField(
                 onChanged: (value) => setState(() => _query = value),
                 decoration: InputDecoration(hintText: l10n.searchFiles, prefixIcon: const Icon(Icons.search)),
@@ -68,6 +81,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 icon: const Icon(Icons.folder_open_outlined),
                 label: Text(l10n.openFile),
               );
+              final scan = OutlinedButton.icon(
+                onPressed: widget.onScan,
+                icon: const Icon(Icons.document_scanner_outlined),
+                label: Text(l10n.scan),
+              );
               return CustomScrollView(
                 slivers: [
                   SliverPadding(
@@ -76,21 +94,30 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (wide)
+                          if (wide) ...[
                             Row(
                               children: [
                                 Expanded(child: title),
-                                ConstrainedBox(constraints: const BoxConstraints(maxWidth: 320), child: search),
+                                if (roomy) SizedBox(width: 320, child: search),
+                                const SizedBox(width: 12),
+                                scan,
                                 const SizedBox(width: 12),
                                 open,
                               ],
-                            )
-                          else ...[
+                            ),
+                            if (!roomy) ...[const SizedBox(height: 16), search],
+                          ] else ...[
                             title,
                             const SizedBox(height: 14),
                             search,
                             const SizedBox(height: 12),
-                            open,
+                            Row(
+                              children: [
+                                Expanded(child: open),
+                                const SizedBox(width: 12),
+                                Expanded(child: scan),
+                              ],
+                            ),
                           ],
                           const SizedBox(height: 24),
                           Text(l10n.recent, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
@@ -263,9 +290,10 @@ class _Thumbnail extends StatelessWidget {
 }
 
 class _EmptyLibrary extends StatelessWidget {
-  const _EmptyLibrary({required this.onOpenFile});
+  const _EmptyLibrary({required this.onOpenFile, required this.onScan});
 
   final VoidCallback onOpenFile;
+  final VoidCallback onScan;
 
   @override
   Widget build(BuildContext context) {
@@ -297,6 +325,12 @@ class _EmptyLibrary extends StatelessWidget {
                 onPressed: onOpenFile,
                 icon: const Icon(Icons.folder_open_outlined),
                 label: Text(l10n.openFile),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: onScan,
+                icon: const Icon(Icons.document_scanner_outlined),
+                label: Text(l10n.scan),
               ),
             ],
           ),

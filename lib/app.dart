@@ -9,14 +9,24 @@ import 'l10n/app_localizations.dart';
 import 'library/library_screen.dart';
 import 'library/library_store.dart';
 import 'reader/reader_screen.dart';
+import 'scan/photo_source.dart';
+import 'scan/scan_screen.dart';
+import 'scan/scan_session.dart';
 import 'settings/settings_screen.dart';
 import 'settings/settings_store.dart';
 import 'theme.dart';
 
 class PocketFolioApp extends StatelessWidget {
-  const PocketFolioApp({super.key, required this.library, required this.settings, this.initialFile});
+  const PocketFolioApp({
+    super.key,
+    required this.library,
+    required this.scan,
+    required this.settings,
+    this.initialFile,
+  });
 
   final LibraryStore library;
+  final ScanSession scan;
   final SettingsStore settings;
 
   /// A PDF given on the command line, for example by "Open with" on Windows.
@@ -33,15 +43,16 @@ class PocketFolioApp extends StatelessWidget {
       themeMode: settings.themeMode,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: HomeShell(library: library, settings: settings, initialFile: initialFile),
+      home: HomeShell(library: library, scan: scan, settings: settings, initialFile: initialFile),
     ),
   );
 }
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.library, required this.settings, this.initialFile});
+  const HomeShell({super.key, required this.library, required this.scan, required this.settings, this.initialFile});
 
   final LibraryStore library;
+  final ScanSession scan;
   final SettingsStore settings;
   final String? initialFile;
 
@@ -58,7 +69,24 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     if (widget.initialFile case final path?) {
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_addAndOpen(path)));
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_resumeScan()));
     }
+  }
+
+  /// Reopens a scan that was cut off, including a photo taken while Android had closed the app.
+  Future<void> _resumeScan() async {
+    final photos = await lostPhotos();
+    if (mounted && (photos.isNotEmpty || widget.scan.pages.isNotEmpty)) await _scan(photos: photos);
+  }
+
+  Future<void> _scan({List<String> photos = const []}) async {
+    final item = await Navigator.of(context).push(
+      MaterialPageRoute<LibraryItem>(
+        builder: (_) => ScanScreen(session: widget.scan, library: widget.library, initialPhotos: photos),
+      ),
+    );
+    if (item != null && mounted) await _show(item);
   }
 
   void _message(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -109,7 +137,7 @@ class _HomeShellState extends State<HomeShell> {
     final l10n = AppLocalizations.of(context);
     final wide = MediaQuery.sizeOf(context).width >= tabletWidth;
     final body = _tab == 0
-        ? LibraryScreen(library: widget.library, onOpenFile: _pickFile, onOpenItem: _openItem)
+        ? LibraryScreen(library: widget.library, onOpenFile: _pickFile, onScan: _scan, onOpenItem: _openItem)
         : SettingsScreen(settings: widget.settings);
     void select(int tab) => setState(() => _tab = tab);
     return CallbackShortcuts(

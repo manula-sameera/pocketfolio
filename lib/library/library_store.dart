@@ -15,6 +15,7 @@ class LibraryItem {
     required this.path,
     required this.openedAt,
     required this.ownsFile,
+    this.onlyCopy = false,
     this.pageCount,
     this.locked = false,
     this.lastPage = 1,
@@ -26,6 +27,7 @@ class LibraryItem {
     path: json['path'] as String,
     openedAt: DateTime.parse(json['openedAt'] as String),
     ownsFile: json['ownsFile'] as bool,
+    onlyCopy: json['onlyCopy'] as bool? ?? false,
     pageCount: json['pageCount'] as int?,
     locked: json['locked'] as bool? ?? false,
     lastPage: json['lastPage'] as int? ?? 1,
@@ -38,6 +40,9 @@ class LibraryItem {
 
   /// True when [path] is a copy made by the app, which may delete it.
   final bool ownsFile;
+
+  /// True for a document made in the app, such as a scan, which has no original elsewhere.
+  final bool onlyCopy;
   final int? pageCount;
   final bool locked;
   final int lastPage;
@@ -48,6 +53,7 @@ class LibraryItem {
     path: path,
     openedAt: openedAt ?? this.openedAt,
     ownsFile: ownsFile,
+    onlyCopy: onlyCopy,
     pageCount: pageCount,
     locked: locked,
     lastPage: lastPage ?? this.lastPage,
@@ -59,6 +65,7 @@ class LibraryItem {
     'path': path,
     'openedAt': openedAt.toIso8601String(),
     'ownsFile': ownsFile,
+    'onlyCopy': onlyCopy,
     'pageCount': pageCount,
     'locked': locked,
     'lastPage': lastPage,
@@ -111,17 +118,25 @@ class LibraryStore extends ChangeNotifier {
     final existing = await _find(path, fileName);
     if (existing != null) return markOpened(existing);
 
+    return _add(path, fileName, keepCopy: copyFiles);
+  }
+
+  /// Adds a document made in the app. The library keeps its own copy of the file at [path].
+  Future<LibraryItem> addCreated(String path, String name) => _add(path, name, keepCopy: true, onlyCopy: true);
+
+  Future<LibraryItem> _add(String path, String name, {required bool keepCopy, bool onlyCopy = false}) async {
     final id = _now().microsecondsSinceEpoch.toString();
-    final target = copyFiles ? _copyPath(id) : p.absolute(path);
+    final target = keepCopy ? _copyPath(id) : p.absolute(path);
     try {
-      if (copyFiles) await File(path).copy(target);
+      if (keepCopy) await File(path).copy(target);
       final info = await inspect(target, _thumbnailPath(id));
       final item = LibraryItem(
         id: id,
-        name: fileName,
+        name: name,
         path: target,
         openedAt: _now(),
-        ownsFile: copyFiles,
+        ownsFile: keepCopy,
+        onlyCopy: onlyCopy,
         pageCount: info.pageCount,
         locked: info.locked,
       );
@@ -129,7 +144,7 @@ class LibraryStore extends ChangeNotifier {
       await _changed();
       return item;
     } on Object {
-      if (copyFiles) await _deleteIfPresent(File(target));
+      if (keepCopy) await _deleteIfPresent(File(target));
       await _deleteIfPresent(File(_thumbnailPath(id)));
       rethrow;
     }

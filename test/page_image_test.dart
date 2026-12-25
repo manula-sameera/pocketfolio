@@ -1,0 +1,103 @@
+import 'dart:io';
+import 'dart:math';
+import 'dart:ui' as ui;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:path/path.dart' as p;
+import 'package:pocketfolio/engine/page_image.dart';
+import 'package:pocketfolio/engine/scan_engine.dart';
+
+const corners = [Corner(0.15, 0.1), Corner(0.88, 0.16), Corner(0.93, 0.9), Corner(0.08, 0.85)];
+
+/// A sheet of paper on a wooden table, with a shadow from left to right and a black mark near the page's top left.
+PageImage photo({int paper = 235}) {
+  const width = 900, height = 1200;
+  final image = PageImage(width, height);
+  final noise = Random(1);
+  final p = [for (final c in corners) Point(c.x * width, c.y * height)];
+  for (var y = 0; y < height; y++) {
+    for (var x = 0; x < width; x++) {
+      var inside = true;
+      for (var i = 0; i < 4; i++) {
+        final a = p[i], b = p[(i + 1) % 4];
+        if ((b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x) < 0) inside = false;
+      }
+      final light = 1 - 0.35 * x / width;
+      final mark = inside && x > 200 && x < 300 && y > 200 && y < 300;
+      final colour = mark
+          ? const [25, 25, 25]
+          : inside
+          ? [paper, paper, paper - 12]
+          : const [130, 90, 55];
+      final i = (y * width + x) * 4;
+      for (var c = 0; c < 3; c++) {
+        image.data[i + c] = (colour[c] * light + noise.nextInt(9) - 4).round().clamp(0, 255);
+      }
+      image.data[i + 3] = 255;
+    }
+  }
+  return image;
+}
+
+int red(PageImage image, double x, double y) =>
+    image.data[((y * image.height).toInt() * image.width + (x * image.width).toInt()) * 4];
+
+void main() {
+  test('finds the page within one percent of each corner', () {
+    final found = findPage(photo())!;
+    for (var i = 0; i < 4; i++) {
+      expect(found[i].distanceTo(corners[i]), lessThan(0.012), reason: 'corner $i');
+    }
+  });
+
+  test('finds nothing when the picture has no page', () {
+    final plain = PageImage(900, 1200)..data.fillRange(0, 900 * 1200 * 4, 200);
+    expect(findPage(plain), isNull);
+  });
+
+  test('straightens, turns clockwise and removes the shadow', () {
+    for (final (turns, x, y) in [(0, 0.13, 0.14), (1, 0.86, 0.13), (2, 0.87, 0.86), (3, 0.14, 0.87)]) {
+      final page = straighten(photo(), corners, quarterTurns: turns);
+      expect(page.width > page.height, turns.isOdd);
+      applyLook(page, ScanLook.colour);
+      expect(red(page, x, y), lessThan(60), reason: 'mark after $turns turns');
+      expect(red(page, 0.5, 0.5), greaterThan(245), reason: 'middle after $turns turns');
+      expect(red(page, 0.95, 0.5), greaterThan(245), reason: 'shaded side after $turns turns');
+    }
+  });
+
+  test('a large solid shape keeps one even colour', () {
+    final page = PageImage(1000, 1400)..data.fillRange(0, 1000 * 1400 * 4, 240);
+    for (var y = 500; y < 1000; y++) {
+      page.data.fillRange((y * 1000 + 200) * 4, (y * 1000 + 800) * 4, 80);
+    }
+    applyLook(page, ScanLook.colour);
+    expect(red(page, 0.5, 0.53), closeTo(red(page, 0.22, 0.38), 6));
+    expect(red(page, 0.1, 0.1), 255);
+  });
+
+  test('black and white leaves no grey paper', () {
+    final page = straighten(photo(paper: 190), corners);
+    applyLook(page, ScanLook.blackAndWhite);
+    expect(red(page, 0.5, 0.5), 255);
+    expect(red(page, 0.13, 0.14), 0);
+  });
+
+  test('refuses corners that fold the page', () {
+    expect(isUsable(wholePhoto), isTrue);
+    expect(isUsable(const [Corner(1, 0), Corner(0, 0), Corner(1, 1), Corner(0, 1)]), isFalse);
+    expect(isUsable(const [Corner(0, 0), Corner(1, 0), Corner(0.2, 0.2), Corner(0, 1)]), isFalse);
+  });
+
+  testWidgets('reads photos the right way up and no larger than asked', (tester) async {
+    final directory = Directory.systemTemp.createTempSync('pocketfolio');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final sideways = img.Image(width: 800, height: 400)..exif.imageIfd.orientation = 6;
+    final path = p.join(directory.path, 'photo.jpg');
+    File(path).writeAsBytesSync(img.encodeJpg(sideways));
+    final ui.Image image = (await tester.runAsync(() => const ScanEngine().decode(path, longestSide: 200)))!;
+    expect((image.width, image.height), (100, 200));
+    image.dispose();
+  });
+}

@@ -4,6 +4,9 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | Page edges, straightening and clean-up are written in Dart. Replaces OpenCV for this | It works on every platform and adds no native library to the app |
+| 2026-12-25 | The first scanner opens the phone's own camera app. The live view with automatic capture in the design comes later | No camera permission is needed, photos have full quality, and it can be tested first |
+| 2026-12-25 | A scan in progress is saved after every change | Android may close the app while the camera is open |
 | 2026-12-25 | Phase 1 app started, with the library and viewer first | The remaining screens were accepted: "looks good" |
 | 2026-12-25 | Dark theme background is `#191919`, with neutral greys | Chosen by Manula. Replaces the green-black in the first dark design |
 | 2026-12-25 | On phones the library keeps its own copy of each opened PDF. On desktop it opens the original file | Android gives the app only a temporary file, so recent files would stop opening |

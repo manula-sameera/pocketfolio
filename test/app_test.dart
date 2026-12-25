@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:pocketfolio/app.dart';
 import 'package:pocketfolio/library/library_store.dart';
+import 'package:pocketfolio/scan/scan_session.dart';
 import 'package:pocketfolio/settings/settings_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,11 +33,13 @@ void main() {
     ];
     File(p.join(root.path, 'library.json')).writeAsStringSync(jsonEncode(items));
     final library = LibraryStore(directory: root, copyFiles: true);
+    final scan = ScanSession(directory: Directory(p.join(root.path, 'scan')));
     final settings = await tester.runAsync(() async {
       await library.load();
+      await scan.load();
       return SettingsStore(await SharedPreferences.getInstance());
     });
-    await tester.pumpWidget(PocketFolioApp(library: library, settings: settings!));
+    await tester.pumpWidget(PocketFolioApp(library: library, scan: scan, settings: settings!));
     await tester.pumpAndSettle();
   }
 
@@ -68,6 +71,18 @@ void main() {
     final context = tester.element(find.text('Appearance'));
     expect(Theme.of(context).scaffoldBackgroundColor, const Color(0xFF191919));
   });
+
+  for (final width in [320.0, 1366.0]) {
+    testWidgets('empty scan fits at $width wide', (tester) async {
+      await start(tester, Size(width, 700), []);
+      await tester.tap(find.text('Scan'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add your first page'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('No documents yet'), findsOneWidget);
+    });
+  }
 
   testWidgets('removing a file asks first', (tester) async {
     await start(tester, const Size(360, 700), ['Invoice.pdf']);
