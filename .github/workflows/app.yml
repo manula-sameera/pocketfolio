@@ -40,7 +40,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
+      # The Android lint step fails on Java 17.
+      JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
     steps:
       - uses: actions/checkout@v7
       - *flutter
