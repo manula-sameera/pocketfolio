@@ -30,12 +30,17 @@ class _ReadTextSheetState extends State<ReadTextSheet> {
   late final Set<DownloadItem> _chosen = widget.downloads.items.toSet();
   bool _allPages = true;
   bool _waiting = false;
+
+  /// The files being fetched. They stay in the total when they are ready.
+  List<DownloadItem> _fetching = const [];
   bool _failed = false;
 
   List<DownloadItem> get _missing => [
     for (final item in widget.downloads.items)
       if (_chosen.contains(item) && !widget.downloads.isReady(item)) item,
   ];
+
+  double _part(DownloadItem item) => widget.downloads.isReady(item) ? 1 : widget.downloads.progress(item) ?? 0;
 
   Future<void> _start() async {
     // Sinhala first, so that a mixed page is read as Sinhala with English words.
@@ -47,6 +52,7 @@ class _ReadTextSheetState extends State<ReadTextSheet> {
     if (missing.isNotEmpty) {
       setState(() {
         _waiting = true;
+        _fetching = missing;
         _failed = false;
       });
       final results = await Future.wait([for (final item in missing) widget.downloads.download(item)]);
@@ -68,11 +74,9 @@ class _ReadTextSheetState extends State<ReadTextSheet> {
     return ListenableBuilder(
       listenable: widget.downloads,
       builder: (context, _) {
-        final missing = _missing;
+        final missing = _waiting ? _fetching : _missing;
         final size = missing.fold(0, (sum, item) => sum + item.bytes);
-        final progress = size == 0
-            ? null
-            : missing.fold(0.0, (sum, item) => sum + (widget.downloads.progress(item) ?? 0) * item.bytes) / size;
+        final progress = size == 0 ? null : missing.fold(0.0, (sum, item) => sum + _part(item) * item.bytes) / size;
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
           child: Column(

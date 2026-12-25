@@ -18,7 +18,7 @@ The rest of the app sees only `TextReader` in `lib/ocr/text_reader.dart`, so a t
 
 `native/ocr/` builds Tesseract and Leptonica as one small library, about 2.3 MB on Linux. It leaves out Tesseract's old engine, its tools and all image formats. The build downloads the sources at exact versions and checks their SHA-256 values. The interface is four functions in `pocketfolio_ocr.h`.
 
-Tesseract runs with page setting 4, one column of text in mixed sizes. On our test pages this kept list numbers with their lines, and still read two columns separately. The automatic setting (3) split the numbers off. This will be compared with the results on real pages.
+Tesseract runs with page setting 4, one column of text in mixed sizes. The automatic setting (3) lost the numbers of a list on a test photo. Setting 4 joins the lines of side by side columns, so `lib/ocr/columns.dart` separates them again. It looks for a gap that stays in the same place over at least three lines, with three or more words on each side on average. Tables have shorter cells and are read row by row. This will be compared with the results on real pages.
 
 Tesseract adds an invisible joiner (U+200C) after some Sinhala words. The app removes it.
 

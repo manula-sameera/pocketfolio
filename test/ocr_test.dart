@@ -9,6 +9,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:pocketfolio/engine/pdf_pages.dart';
 import 'package:pocketfolio/engine/pdf_text_layer.dart';
 import 'package:pocketfolio/engine/scan_engine.dart';
+import 'package:pocketfolio/ocr/columns.dart';
 import 'package:pocketfolio/ocr/page_text.dart';
 import 'package:pocketfolio/ocr/reading_job.dart';
 import 'package:pocketfolio/ocr/tesseract_reader.dart';
@@ -37,6 +38,51 @@ void main() {
     expect(lines.first.words.first.box, const Rect.fromLTRB(5, 10, 55, 20));
     expect(lines.first.words.map((word) => word.doubtful), [false, true]);
     expect(PageText(1, lines).text, 'අද day\nnext\n\nnew');
+  });
+
+  group('lines across two columns', () {
+    // Each cell is its left edge and its words. Words are 30 wide.
+    ReadLine line(double top, Map<double, String> cells) => ReadLine([
+      for (final MapEntry(key: left, value: text) in cells.entries)
+        for (final (i, word) in text.split(' ').indexed)
+          ReadWord(word, Rect.fromLTRB(left + i * 34, top, left + i * 34 + 30, top + 12)),
+    ]);
+    List<String> read(List<ReadLine> lines) => [for (final line in separateColumns(lines)) line.text];
+
+    test('are read one column at a time', () {
+      expect(
+        read([
+          line(0, {0: 'a heading over both of the two columns here'}),
+          line(40, {0: 'a b c', 200: 'k l m'}),
+          line(60, {0: 'd e f', 200: 'n o p'}),
+          line(80, {0: 'g h i', 200: 'q r s'}),
+          line(100, {0: 'j'}),
+          line(160, {0: 'below'}),
+        ]),
+        [
+          'a heading over both of the two columns here',
+          'a b c',
+          'd e f',
+          'g h i',
+          'j',
+          'k l m',
+          'n o p',
+          'q r s',
+          'below',
+        ],
+      );
+    });
+    test('stay together in a table and in ordinary text', () {
+      final table = [
+        for (var i = 0; i < 5; i++) line(i * 20, {0: 'item $i', 200: '$i'}),
+      ];
+      expect(read(table), [for (final line in table) line.text]);
+      final text = [
+        for (var i = 0; i < 5; i++) line(i * 20, {0: '$i a b c d e f g h'}),
+      ];
+      expect(read(text), [for (final line in text) line.text]);
+      expect(separateColumns(const []), isEmpty);
+    });
   });
 
   group('a corrected line', () {
@@ -109,12 +155,38 @@ void main() {
       printOnFailure(text);
       for (final part in [
         'ශ්‍රී ලංකාවේ තේ වගාව',
-        'the leaf a different colour',
-        'ප්‍රධාන කර්මාන්තයකි.',
+        'the leaf a different colour\nand flavour.',
+        'තේ වගාව ශ්‍රී ලංකාවේ\nප්‍රධාන කර්මාන්තයකි.',
         '4. Rainfall in district 4 was 231 mm.',
       ]) {
         expect(text, contains(part));
       }
+    });
+    test('leaves pages with text alone and keeps what was read before a stop', () async {
+      final scan = p.join(root.path, 'scan.pdf'), mixed = p.join(root.path, 'mixed.pdf');
+      await const ScanEngine().writePdf([(path: 'test/data/two-languages.jpg', width: 1240, height: 1754)], scan);
+      const withText = PageSource('test/data/five-pages.pdf');
+      final picture = PageSource(scan);
+      await writePages(
+        base: withText,
+        picks: [const PagePick(withText, 1), for (var i = 0; i < 3; i++) PagePick(picture, 1)],
+        target: mixed,
+      );
+      final reader = _FakeReader();
+      final job = ReadingJob(source: PageSource(mixed), openReader: () async => reader);
+      addTearDown(job.dispose);
+      reader.onRead = () {
+        if (reader.pages == 2) job.stop();
+      };
+      await job.run();
+      expect(job.error, isNull);
+      expect(job.withText, 1);
+      expect(job.pages.map((page) => page.number), [2]);
+      expect(reader.closed, isTrue);
+      job.correct(job.pages.single, 0, 'one two');
+      expect(job.pages.single.text, 'one two\nshort');
+      job.correct(job.pages.single, 1, '');
+      expect(job.pages.single.text, 'one two');
     });
     test('a language file that is missing is reported', skip: languages == null, () async {
       expect(TesseractReader.open(root.path, ['sin']), throwsA(isA<FileSystemException>()));
@@ -127,6 +199,10 @@ void main() {
       reader.stop();
       await expectLater(reading, throwsA(isA<ReadingStopped>()));
       await reader.close();
+      // Must not touch memory that was given back.
+      reader.stop();
+      await reader.close();
+      expect(reader.read(PagePicture(pixels, 1500, 1500, dotsPerInch: 300)), throwsStateError);
     });
   });
 
@@ -142,4 +218,27 @@ void main() {
     expect(finds('TEA (2)', 'tea  (2)'), isTrue);
     expect(finds('a.b', 'axb'), isFalse);
   });
+}
+
+class _FakeReader implements TextReader {
+  int pages = 0;
+  bool closed = false, _stopped = false;
+  late void Function() onRead;
+
+  @override
+  Future<List<ReadLine>> read(PagePicture picture, {void Function(double progress)? onProgress}) async {
+    pages++;
+    onRead();
+    if (_stopped) throw const ReadingStopped();
+    return const [
+      ReadLine([ReadWord('first', Rect.fromLTRB(0, 0, 50, 10)), ReadWord('line', Rect.fromLTRB(60, 0, 90, 10))]),
+      ReadLine([ReadWord('short', Rect.fromLTRB(0, 20, 50, 30))]),
+    ];
+  }
+
+  @override
+  void stop() => _stopped = true;
+
+  @override
+  Future<void> close() async => closed = true;
 }

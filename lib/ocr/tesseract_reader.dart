@@ -8,6 +8,7 @@ import 'package:ffi/ffi.dart';
 import 'package:path/path.dart' as p;
 
 import '../engine/page_image.dart';
+import 'columns.dart';
 import 'page_text.dart';
 import 'text_reader.dart';
 
@@ -49,14 +50,17 @@ class TesseractReader implements TextReader {
       final table = await work;
       if (_watch[1] != 0) throw const ReadingStopped();
       if (table == null) throw const FormatException('The page could not be read.');
-      return parseWords(table, 72 / picture.dotsPerInch);
+      return separateColumns(parseWords(table, 72 / picture.dotsPerInch));
     } finally {
       timer?.cancel();
     }
   }
 
   @override
-  void stop() => _watch[1] = 1;
+  void stop() {
+    // The memory is gone once the reader is closed.
+    if (_engine != 0) _watch[1] = 1;
+  }
 
   @override
   Future<void> close() async {
