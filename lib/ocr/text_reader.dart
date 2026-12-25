@@ -16,7 +16,7 @@ class ReadingStopped implements Exception {
   const ReadingStopped();
 }
 
-/// Reads text from pictures. Tesseract is the only one now. Another engine can take its place here.
+/// Reads text from pictures. [TesseractReader] does it alone, and [SinhalaReader] with our own model.
 abstract interface class TextReader {
   /// Word positions are in points, for a page that is `72 / dotsPerInch` times the picture's size.
   ///

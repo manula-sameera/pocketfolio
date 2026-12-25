@@ -4,6 +4,9 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | Tesseract's rule for throwing away dirty rows is set back to its older, milder value | The new value lost whole Sinhala lines without a sign |
+| 2026-12-25 | Our own Sinhala model runs on a small engine of our own, not on ONNX Runtime | The model needs only two kinds of step. The app stays light, and the answers are the same |
+| 2026-12-25 | While our Sinhala model is tested, the user adds its file by hand. It is in no commit and no build | Manula has not decided to publish it. The normal signed app can be used for the test |
 | 2026-12-25 | Word files have two layouts, exact and easy to edit. Exact is the first choice | Manula wants exports to look the same as the PDF. No single layout can both match every line and be easy to edit |
 | 2026-12-25 | Our own code writes the Word, Excel, HTML and Markdown files | It controls the place of every line, writes one page at a time and works without the internet |
 | 2026-12-25 | Office fonts replace fonts in the PDF, and only our Sinhala font is put inside files | Fonts in a PDF are usually cut down and may not be copied. Letter spacing makes up for the difference in width |

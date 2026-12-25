@@ -36,12 +36,17 @@ class TesseractReader implements TextReader {
   final Pointer<Int32> _watch = calloc<Int32>(2);
   Future<void> _last = Future.value();
 
+  /// Puts the grey page that Tesseract sees in [grey], if there is one. It needs a byte for each pixel.
   @override
-  Future<List<ReadLine>> read(PagePicture picture, {void Function(double progress)? onProgress}) async {
+  Future<List<ReadLine>> read(
+    PagePicture picture, {
+    void Function(double progress)? onProgress,
+    Pointer<Uint8>? grey,
+  }) async {
     if (_engine == 0) throw StateError('The reader is closed.');
     _watch[0] = 0;
     _watch[1] = 0;
-    final work = _read(_engine, _watch.address, picture);
+    final work = _read(_engine, _watch.address, picture, grey?.address);
     _last = work.then((_) {}, onError: (_) {});
     final timer = onProgress == null
         ? null
@@ -75,18 +80,13 @@ class TesseractReader implements TextReader {
 }
 
 /// Outside the class, so that nothing of it is sent to the other isolate.
-Future<String?> _read(int engine, int watch, PagePicture picture) {
+Future<String?> _read(int engine, int watch, PagePicture picture, int? keep) {
   final PagePicture(:pixels, :width, :height, :dotsPerInch) = picture;
   return Isolate.run(() {
-    final grey = malloc<Uint8>(width * height);
+    final grey = keep == null ? malloc<Uint8>(width * height) : Pointer<Uint8>.fromAddress(keep);
     try {
       // Shadows and uneven light on photographs hide a part of the text from Tesseract.
-      final page = PageImage(width, height, pixels);
-      applyLook(page, ScanLook.grey);
-      final out = grey.asTypedList(width * height);
-      for (var i = 0, from = 0; i < out.length; i++, from += 4) {
-        out[i] = page.data[from];
-      }
+      evenGrey(PageImage(width, height, pixels), grey.asTypedList(width * height));
       final progress = Pointer<Int32>.fromAddress(watch);
       const oneColumnOfMixedSizes = 4;
       final text = _readPage(
@@ -106,7 +106,7 @@ Future<String?> _read(int engine, int watch, PagePicture picture) {
         _freeText(text);
       }
     } finally {
-      malloc.free(grey);
+      if (keep == null) malloc.free(grey);
     }
   });
 }

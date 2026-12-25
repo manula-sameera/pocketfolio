@@ -1,4 +1,5 @@
-# Builds libpocketfolio_ocr: Tesseract, the parts of Leptonica that it needs, and the small interface in pocketfolio_ocr.h.
+# Builds libpocketfolio_ocr: Tesseract, the parts of Leptonica that it needs, the small interface in pocketfolio_ocr.h,
+# and our own reader for single lines in line_model.cpp.
 #
 # The sources are downloaded once, at exact versions, and checked against their hashes. Tesseract's own build file is not
 # used because it needs extra packages on Android and builds tools that the app does not have.
@@ -56,12 +57,15 @@ list(REMOVE_ITEM TESSERACT_FILES ${TESSERACT_SRC_LEGACY})
 list(APPEND TESSERACT_FILES ${TESSERACT_SRC_ARCH})
 set(TESSERACT_DEFINITIONS CMAKE_BUILD GRAPHICS_DISABLED DISABLED_LEGACY_ENGINE FAST_FLOAT)
 
+set(LINE_SUMS line_sums.cpp)
+
 # Faster versions of the inner loops. Each file is built for its own processor type and chosen when the app runs.
 function(fast_files flags)
   list(TRANSFORM ARGN PREPEND ${tesseract_DIR}/)
   set_source_files_properties(${ARGN} PROPERTIES COMPILE_FLAGS "${flags}")
 endfunction()
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+  list(APPEND LINE_SUMS line_sums_avx2.cpp)
   list(APPEND TESSERACT_DEFINITIONS HAVE_SSE4_1 HAVE_AVX HAVE_AVX2 HAVE_FMA)
   list(APPEND TESSERACT_FILES src/arch/dotproductsse.cpp src/arch/intsimdmatrixsse.cpp src/arch/dotproductavx.cpp
     src/arch/functionsavx2.cpp src/arch/intsimdmatrixavx2.cpp src/arch/dotproductfma.cpp)
@@ -83,12 +87,16 @@ elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64|arm.*)$")
 endif()
 if(MSVC)
   fast_files("/fp:fast" src/arch/dotproduct.cpp)
+  set_source_files_properties(line_model.cpp line_sums.cpp PROPERTIES COMPILE_FLAGS "/fp:fast")
+  set_source_files_properties(line_sums_avx2.cpp PROPERTIES COMPILE_FLAGS "/fp:fast /arch:AVX2")
 else()
   fast_files("-O3 -ffast-math" src/arch/dotproduct.cpp)
+  set_source_files_properties(line_model.cpp line_sums.cpp PROPERTIES COMPILE_FLAGS "-O3 -ffast-math")
+  set_source_files_properties(line_sums_avx2.cpp PROPERTIES COMPILE_FLAGS "-O3 -ffast-math -mavx2 -mfma")
 endif()
 
 list(TRANSFORM TESSERACT_FILES PREPEND ${tesseract_DIR}/)
-add_library(pocketfolio_ocr SHARED pocketfolio_ocr.cpp ${TESSERACT_FILES})
+add_library(pocketfolio_ocr SHARED pocketfolio_ocr.cpp line_model.cpp ${LINE_SUMS} ${TESSERACT_FILES})
 target_compile_definitions(pocketfolio_ocr PRIVATE ${TESSERACT_DEFINITIONS} PF_OCR_BUILD)
 target_include_directories(pocketfolio_ocr PRIVATE ${GENERATED}/include ${tesseract_DIR}/include ${tesseract_DIR}/src)
 foreach(folder arch ccmain ccstruct ccutil classify cutil dict lstm textord viewer wordrec training)

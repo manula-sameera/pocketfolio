@@ -119,6 +119,24 @@ void main() {
     expect(red(page, 0.13, 0.14), 0);
   });
 
+  test('evens out the light for reading and keeps faint ink', () {
+    // The light falls from 240 to 120 across the page. The marks have 70% of the light around them.
+    final page = PageImage(1000, 1400);
+    bool isMark(int x, int y) => y % 60 < 4 && x % 200 > 60;
+    for (var y = 0, i = 0; y < 1400; y++) {
+      for (var x = 0; x < 1000; x++, i += 4) {
+        final light = 240 - 0.12 * x;
+        page.data.fillRange(i, i + 3, (isMark(x, y) ? light * 0.7 : light).round());
+      }
+    }
+    final out = Uint8List(1000 * 1400);
+    evenGrey(page, out);
+    for (final x in [100, 500, 900]) {
+      expect(out[720 * 1000 + x + 20], closeTo(140, 10), reason: 'ink at $x');
+      expect(out[750 * 1000 + x + 20], closeTo(200, 10), reason: 'paper at $x');
+    }
+  });
+
   test('refuses corners that fold the page', () {
     expect(isUsable(wholePhoto), isTrue);
     expect(isUsable(const [Corner(1, 0), Corner(0, 0), Corner(1, 1), Corner(0, 1)]), isFalse);
