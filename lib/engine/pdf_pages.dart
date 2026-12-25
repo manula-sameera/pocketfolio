@@ -1,10 +1,11 @@
 import 'dart:ffi';
-import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pdfium_dart/pdfium_dart.dart';
 import 'package:pdfrx/pdfrx.dart';
+
+import 'pdf_save.dart';
 
 /// A PDF that pages are taken from.
 class PageSource {
@@ -75,16 +76,7 @@ Future<void> writePages({required PageSource base, required List<PagePick> picks
         picks: picks,
       ),
     );
-    final file = await File(target).open(mode: FileMode.write);
-    try {
-      await document.saveTo((bytes, _) async {
-        await file.writeFrom(bytes);
-        return bytes.length;
-      });
-      await file.flush();
-    } finally {
-      await file.close();
-    }
+    await saveDocument(document, target);
   } finally {
     await fresh?.dispose();
     for (final document in open.values) {

@@ -39,11 +39,12 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output none --set-exit-if-changed lib test
       - run: flutter analyze
-      - name: Build the text recognition engine and get its languages
+      - name: Build the native libraries and get the languages
         run: |
           sudo apt-get install -y -q ninja-build
-          cmake -S native/ocr -B build/ocr -G Ninja -DCMAKE_BUILD_TYPE=Release
-          cmake --build build/ocr
+          cmake -S native -B build/native -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_LIBRARY_OUTPUT_DIRECTORY=${{ github.workspace }}/build/libraries
+          cmake --build build/native
           mkdir build/languages
           source=$(grep -ohE "https://raw[^']+" lib/downloads/catalog.dart)
           for language in sin eng; do
@@ -52,7 +53,7 @@ jobs:
           done
       - run: flutter test
         env:
-          POCKETFOLIO_OCR_LIBRARY: ${{ github.workspace }}/build/ocr/libpocketfolio_ocr.so
+          POCKETFOLIO_LIBRARIES: ${{ github.workspace }}/build/libraries
           POCKETFOLIO_LANGUAGES: ${{ github.workspace }}/build/languages
 
   android:

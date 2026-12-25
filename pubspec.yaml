@@ -39,3 +39,8 @@ flutter:
     - family: HankenGrotesk
       fonts:
         - asset: assets/fonts/HankenGrotesk.ttf
+    - family: Noto Sans Sinhala
+      fonts:
+        - asset: assets/fonts/NotoSansSinhala-Regular.ttf
+        - asset: assets/fonts/NotoSansSinhala-Bold.ttf
+          weight: 700

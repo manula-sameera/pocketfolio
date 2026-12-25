@@ -23,11 +23,14 @@ The interface never calls an engine directly, with one exception: the reader use
 | `lib/ocr/` | Reads text from pages, shows it for correction and saves it. See [reading-text.md](reading-text.md) |
 | `lib/downloads/` | The list of optional files, the downloader and its screen. The only part that uses the internet |
 | `native/ocr/` | Builds Tesseract and Leptonica for all platforms |
+| `native/text/` | Builds HarfBuzz for all platforms, with three functions for shaping text |
+| `lib/edit/` | The screens for new text, covering old text and signing. See [editing.md](editing.md) |
+| `lib/forms/` | The screen for filling in a form |
 | `lib/pages/` | The page editor: reorder, turn, remove, add and split off pages |
 | `lib/markup/` | The marking screen: highlights, drawings and notes. Nothing is written until the user saves |
 | `lib/widgets/` | Dialogs used by more than one screen |
 | `lib/settings/` | Theme choice and settings screen |
-| `lib/engine/` | Reads a PDF's page count and first page for the library. Writes changed page lists to a new PDF. Reads, adds and removes marks. Adds invisible text. Decodes photos, cleans up scanned pages and writes them to a PDF |
+| `lib/engine/` | Reads a PDF's page count and first page for the library. Writes changed page lists to a new PDF. Reads, adds and removes marks. Adds invisible text. Writes new text, covers and signatures, and fills in forms. `text/` shapes text and builds the fonts for it. Decodes photos, cleans up scanned pages and writes them to a PDF |
 | `lib/l10n/` | Interface text |
 
 ## Components
@@ -37,7 +40,7 @@ The interface never calls an engine directly, with one exception: the reader use
 | Viewing | pdfrx | Android, iOS, Windows, macOS, Linux and web |
 | Page changes, annotations, forms, new text | PDFium called directly | pdfrx's page does not list these features |
 | Sinhala shaping | HarfBuzz | PDFium does not shape text, and [its developers point to HarfBuzz](https://groups.google.com/g/pdfium/c/pwtg4PBZekU) |
-| New Sinhala text | PDFium [custom font map](https://pdfium.googlesource.com/pdfium/+/refs/heads/chromium/6277%5E%21), with one glyph per letter cluster | Works in prototype 2. See [sinhala-pdf.md](sinhala-pdf.md) |
+| New Sinhala text | PDFium [custom font map](https://pdfium.googlesource.com/pdfium/+/refs/heads/chromium/6277%5E%21), with one glyph per letter cluster | In the app. See [sinhala-pdf.md](sinhala-pdf.md) |
 | Page edge detection and cleanup | Own Dart code in `lib/engine/page_finder.dart` and `page_image.dart` | Finds the four straight lines that best frame a sheet, and says whether it is certain. When it is wrong or finds none, the user drags the corners. Google's scanner needs Google Play services, so it cannot serve Windows or web |
 | Camera on Android | `ScanCamera.kt`, on CameraX | Shows the live view, sends small brightness-only frames to Dart one at a time, and takes full-size photos. All three have the same 4:3 shape, so edges seen in a frame fit the photo |
 | OCR | See [ocr.md](ocr.md) | |

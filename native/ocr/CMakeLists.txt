@@ -5,22 +5,7 @@
 cmake_minimum_required(VERSION 3.18)
 project(pocketfolio_ocr LANGUAGES C CXX)
 
-set(SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/.sources)
-
-function(get_source name version url hash)
-  set(target ${SOURCES}/${name}-${version})
-  # Android builds for several processors at the same time.
-  file(MAKE_DIRECTORY ${SOURCES})
-  file(LOCK ${SOURCES}/lock GUARD FUNCTION TIMEOUT 600)
-  if(NOT EXISTS ${target}/.ready)
-    message(STATUS "Downloading ${name} ${version}")
-    file(DOWNLOAD ${url} ${SOURCES}/${name}.tar.gz EXPECTED_HASH SHA256=${hash} TLS_VERIFY ON)
-    file(ARCHIVE_EXTRACT INPUT ${SOURCES}/${name}.tar.gz DESTINATION ${SOURCES})
-    file(REMOVE ${SOURCES}/${name}.tar.gz)
-    file(TOUCH ${target}/.ready)
-  endif()
-  set(${name}_DIR ${target} PARENT_SCOPE)
-endfunction()
+include(${CMAKE_CURRENT_SOURCE_DIR}/../sources.cmake)
 
 get_source(tesseract 5.5.6 https://codeload.github.com/tesseract-ocr/tesseract/tar.gz/refs/tags/5.5.6
            0344a7f4dee60cb59aa3898537db71e704657e7ed5d1ab3d4abf21f15c8a6cdd)

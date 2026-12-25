@@ -1,5 +1,4 @@
 import 'dart:ffi';
-import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui';
@@ -11,6 +10,9 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../ocr/page_text.dart';
 import 'pdf_pages.dart';
+import 'pdf_places.dart';
+import 'pdf_save.dart';
+import 'text/to_unicode.dart';
 
 /// Writes a copy of [source] to [target] with [pages] laid over the pictures as invisible text.
 ///
@@ -30,17 +32,7 @@ Future<void> writeTextLayer({
       using((arena) => _TextLayer(pdfium, handle, arena, font, pages).write());
       return pdfium.FPDF_GetSignatureCount(handle) > 0;
     });
-    final file = await File(target).open(mode: FileMode.write);
-    try {
-      // Adding to the end keeps the signed version inside the file.
-      await document.saveTo((bytes, _) async {
-        await file.writeFrom(bytes);
-        return bytes.length;
-      }, incremental: signed);
-      await file.flush();
-    } finally {
-      await file.close();
-    }
+    await saveDocument(document, target, keepSigned: signed);
   } finally {
     await document.dispose();
   }
@@ -93,7 +85,7 @@ class _TextLayer {
       document,
       data,
       fontData.length,
-      _toUnicode().toNativeUtf8(allocator: arena).cast(),
+      buildToUnicode(_codes.keys).toNativeUtf8(allocator: arena).cast(),
       glyphs,
       (_codes.length + 1) * 2,
     );
@@ -101,39 +93,11 @@ class _TextLayer {
     return font;
   }
 
-  /// The PDF table that turns codes back into text.
-  String _toUnicode() {
-    String hex(int value) => value.toRadixString(16).padLeft(4, '0');
-    final out = StringBuffer('''
-/CIDInit /ProcSet findresource begin
-12 dict begin
-begincmap
-/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
-/CMapName /Adobe-Identity-UCS def
-/CMapType 2 def
-1 begincodespacerange
-<0000> <ffff>
-endcodespacerange
-''');
-    final entries = _codes.entries.toList();
-    // The format allows at most 100 entries in one block.
-    for (var start = 0; start < entries.length; start += 100) {
-      final block = entries.sublist(start, min(start + 100, entries.length));
-      out.writeln('${block.length} beginbfchar');
-      for (final MapEntry(key: text, value: code) in block) {
-        out.writeln('<${hex(code)}> <${text.codeUnits.map(hex).join()}>');
-      }
-      out.writeln('endbfchar');
-    }
-    out.write('endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n');
-    return out.toString();
-  }
-
   void _writePage(PageText text, FPDF_FONT font) {
     final page = pdfium.FPDF_LoadPage(document, text.number - 1);
     if (page == nullptr) throw const PdfException('PDFium could not open a page.');
     try {
-      final toPage = _placeFinder(page);
+      final toPage = placeFinder(pdfium, page, arena);
       // PDFium starts a new line at every object when text runs down the unturned page, so there each line must be one
       // object. Its words are then a little off their places.
       final wholeLines = pdfium.FPDFPage_GetRotation(page) == 3;
@@ -220,22 +184,5 @@ endcodespacerange
     }
     // The page owns the object from here, also when this fails.
     if (pdfium.FPDFPage_InsertObject(page, object) == 0) throw const PdfException('PDFium could not add the text.');
-  }
-
-  /// Turns a place on the page as shown into the page's own coordinates, which may be turned or start elsewhere.
-  Offset Function(Offset) _placeFinder(FPDF_PAGE page) {
-    final width = pdfium.FPDF_GetPageWidthF(page), height = pdfium.FPDF_GetPageHeightF(page);
-    final x = arena<Double>(), y = arena<Double>();
-    // PDFium takes whole numbers, so three far corners are enough to work out every place between them.
-    Offset corner(int left, int top) {
-      if (pdfium.FPDF_DeviceToPage(page, 0, 0, 10000, 10000, 0, left, top, x, y) == 0) {
-        throw const PdfException('PDFium could not place the text.');
-      }
-      return Offset(x.value, y.value);
-    }
-
-    final start = corner(0, 0);
-    final acrossPage = (corner(10000, 0) - start) / width, downPage = (corner(0, 10000) - start) / height;
-    return (place) => start + acrossPage * place.dx + downPage * place.dy;
   }
 }

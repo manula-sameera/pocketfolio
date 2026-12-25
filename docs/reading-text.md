@@ -49,8 +49,9 @@ The app's search ignores letter case, line breaks and invisible joiners, so "ශ
 `test/ocr_test.dart` reads a two-column English and Sinhala page with the real engine. It needs the built library and the language files:
 
 ```
-cmake -S native/ocr -B build/ocr -DCMAKE_BUILD_TYPE=Release && cmake --build build/ocr
-POCKETFOLIO_OCR_LIBRARY=build/ocr/libpocketfolio_ocr.so POCKETFOLIO_LANGUAGES=<folder> flutter test test/ocr_test.dart
+cmake -S native -B build/native -DCMAKE_BUILD_TYPE=Release -DCMAKE_LIBRARY_OUTPUT_DIRECTORY=$PWD/build/libraries
+cmake --build build/native
+POCKETFOLIO_LIBRARIES=$PWD/build/libraries POCKETFOLIO_LANGUAGES=<folder> flutter test test/ocr_test.dart
 ```
 
 Without these variables the real readings are skipped. GitHub Actions always runs them. The page picture is our own work.

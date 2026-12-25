@@ -1,5 +1,4 @@
 import 'dart:ffi';
-import 'dart:io';
 import 'dart:ui';
 
 import 'package:ffi/ffi.dart';
@@ -8,6 +7,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import 'marks.dart';
 import 'pdf_pages.dart';
+import 'pdf_save.dart';
 
 // Annotation types and flags from PDFium's fpdf_annot.h.
 const _text = 1, _link = 2, _highlight = 9, _ink = 15, _popup = 16, _widget = 20;
@@ -73,17 +73,7 @@ Future<void> writeMarks({
       }
       return getPdfium(modulePath: Pdfrx.pdfiumModulePath).FPDF_GetSignatureCount(handle) > 0;
     });
-    final file = await File(target).open(mode: FileMode.write);
-    try {
-      // Adding to the end keeps a signed version readable. Other files are written afresh, without the removed marks.
-      await document.saveTo((bytes, _) async {
-        await file.writeFrom(bytes);
-        return bytes.length;
-      }, incremental: signed);
-      await file.flush();
-    } finally {
-      await file.close();
-    }
+    await saveDocument(document, target, keepSigned: signed);
   } finally {
     await document.dispose();
   }

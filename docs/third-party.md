@@ -7,8 +7,8 @@ Components marked "In the app" are included. Some others are used in the prototy
 | Flutter | Interface | BSD 3-Clause | To confirm |
 | [pdfrx](https://pub.dev/packages/pdfrx) 3.8.2 | Viewing and page changes | MIT | In the app. Licence file checked |
 | PDFium build 8216, from [pypdfium2](https://pypi.org/project/pypdfium2/) 5.16.0 | PDF engine | BSD 3-Clause, with parts under other licences | Licence files checked for the prototype. The app will use the build that pdfrx installs, to confirm |
-| [HarfBuzz](https://github.com/harfbuzz/harfbuzz/blob/14.4.0/COPYING) 14.4.0 | Text shaping | Old MIT | Licence file checked. harfbuzz_ffi does not include this file, so the app must add it to its licence page |
-| [harfbuzz_ffi](https://pub.dev/packages/harfbuzz_ffi) 0.5.1 | Calls HarfBuzz from Dart and builds it for each platform | MIT | Licence file checked |
+| [HarfBuzz](https://github.com/harfbuzz/harfbuzz/blob/14.4.0/COPYING) 14.4.0 | Text shaping | Old MIT | In the app, built from source, with its licence. Licence file checked |
+| [harfbuzz_ffi](https://pub.dev/packages/harfbuzz_ffi) 0.5.1 | Calling HarfBuzz in the prototype | MIT | Not in the app. Licence file checked |
 | [ffi](https://pub.dev/packages/ffi) 2.2.0 | Memory helpers for native calls | BSD 3-Clause | Licence file checked |
 | [pdfium_dart](https://pub.dev/packages/pdfium_dart) 0.4.5 | Calling PDFium from Dart | MIT | In the app, already part of pdfrx. Licence file checked |
 | [image_picker](https://pub.dev/packages/image_picker) 1.2.4 | Choosing photos | BSD 3-Clause and Apache 2.0 | In the app. Licence file checked |
@@ -27,11 +27,20 @@ Components marked "In the app" are included. Some others are used in the prototy
 | [file_picker](https://pub.dev/packages/file_picker) 13.6.3 | Choosing a file | MIT | In the app. Licence file checked |
 | [shared_preferences](https://pub.dev/packages/shared_preferences) 2.5.6, [path_provider](https://pub.dev/packages/path_provider) 2.1.7, [material_ui](https://pub.dev/packages/material_ui) 1.14.0 | Settings, app folders, interface parts | BSD 3-Clause | In the app. Licence files checked |
 | [intl](https://pub.dev/packages/intl) 0.20.3, [path](https://pub.dev/packages/path) 1.9.1 | Dates and translations, file paths | BSD 3-Clause | In the app. Licence files checked |
-| [Noto Sans Sinhala](https://github.com/notofonts/sinhala) 3.000 | Font for new text | OFL 1.1 | Licence file checked and kept [beside the font](../prototypes/sinhala_pdf/fonts/OFL.txt) |
+| [Noto Sans Sinhala](https://github.com/notofonts/sinhala) 3.000 | Font for new text, regular and bold | OFL 1.1 | In the app, with its licence. Licence file checked. The files are the ["full" versions](https://github.com/notofonts/notofonts.github.io/tree/1409e184a48efb0d93ce4513f9ae5b4e07716afd/fonts/NotoSansSinhala/full/ttf) without hinting, made with the command below |
 | [pandukabhaya](https://pypi.org/project/pandukabhaya/) | FM Abhaya font mapping | MIT | Seen on its package page |
 | [nkpdfsign](https://pub.dev/packages/nkpdfsign) | Certificate signing, possible | MIT | Seen on its package page |
 | [sinhala-ocr-lk-acts-1010](https://huggingface.co/datasets/avishadilhara/sinhala-ocr-lk-acts-1010) | OCR tests and training | CC BY 4.0 | Needs credit |
 | [sinhala-pali-ocr](https://huggingface.co/datasets/pathnirvana/sinhala-pali-ocr) | OCR tests | CC BY 4.0 | Seen on its data set page. Needs credit |
+
+The font files for new text were made with fontTools, for each weight:
+
+```
+python3 -m fontTools.subset NotoSansSinhala-Regular.ttf --unicodes='*' --no-hinting --layout-features='*' \
+  --notdef-outline --name-IDs='*' --output-file=assets/fonts/NotoSansSinhala-Regular.ttf
+```
+
+2,296 combinations of Sinhala letters and signs have the same shape and place before and after.
 
 ## Test tools
 
@@ -53,6 +62,7 @@ These run checks only and are never shipped.
 | Component | Use | Licence | Status |
 | --- | --- | --- | --- |
 | [lints](https://pub.dev/packages/lints) 6.1.0, [test](https://pub.dev/packages/test) 1.34.0 | Dart checks | BSD 3-Clause | Licence files checked |
+| [ReportLab](https://pypi.org/project/reportlab/) 5.0.1 | Made `test/data/form.pdf` | BSD 3-Clause | Licence file checked. Not included in the repository |
 | [pdf.js](https://www.npmjs.com/package/pdfjs-dist) 6.5.438 | Viewer check | Apache 2.0 | Licence file checked |
 | [Playwright](https://www.npmjs.com/package/playwright) 1.63.0 | Runs Chromium for the viewer check | Apache 2.0 | Licence file checked |
 | Poppler 24.02 | Viewer check, run as a separate program | GPL | To confirm. Not included in the repository |
