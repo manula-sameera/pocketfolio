@@ -9,7 +9,11 @@ import '../widgets/file_size.dart';
 import 'catalog.dart';
 import 'download_store.dart';
 
-String downloadName(AppLocalizations l10n, DownloadItem item) => item == sinhala ? l10n.sinhala : l10n.english;
+String downloadName(AppLocalizations l10n, DownloadItem item) => switch (item) {
+  sinhala => l10n.sinhala,
+  sinhalaModel => l10n.sinhalaModel,
+  _ => l10n.english,
+};
 
 class DownloadsScreen extends StatelessWidget {
   const DownloadsScreen({super.key, required this.downloads});
@@ -66,7 +70,7 @@ class DownloadsScreen extends StatelessWidget {
                 Text(l10n.downloadsIntro, style: TextStyle(fontSize: 15, color: colors.muted)),
                 const SizedBox(height: 24),
                 Text(l10n.readingText, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                for (final item in downloads.items) ...[
+                for (final item in downloads.items.where((item) => item.url != null || downloads.isReady(item))) ...[
                   _DownloadRow(downloads: downloads, item: item, onDelete: () => unawaited(_delete(context, item))),
                   const Divider(),
                 ],

@@ -43,6 +43,9 @@ PF_OCR_API void* pf_ocr_open(const char* folder, const char* languages) {
 #else
   engine->SetVariable("debug_file", "/dev/null");
 #endif
+  // Rows with many dots are thrown away as dirt. Small Sinhala signs count as dots, so real lines were lost with the
+  // default of 2. Before version 5.4, Tesseract used 6 here.
+  engine->SetVariable("textord_noise_normratio", "6");
   return engine.release();
 }
 

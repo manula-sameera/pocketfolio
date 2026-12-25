@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:pdfrx/pdfrx.dart';
 
+import '../downloads/catalog.dart';
 import '../downloads/download_store.dart';
 import '../engine/pdf_forms.dart';
 import '../forms/form_screen.dart';
@@ -21,6 +22,7 @@ import '../markup/page_place.dart';
 import '../ocr/read_text_screen.dart';
 import '../ocr/read_text_sheet.dart';
 import '../ocr/reading_job.dart';
+import '../ocr/sinhala_reader.dart';
 import '../ocr/tesseract_reader.dart';
 import '../pages/page_editor_screen.dart';
 import '../theme.dart';
@@ -284,16 +286,22 @@ class _ReaderScreenState extends State<ReaderScreen> {
       builder: (_) => ReadTextSheet(downloads: widget.downloads, page: page, pageCount: _document!.pages.length),
     );
     if (choice == null || !mounted) return;
+    final model = widget.downloads.path(sinhalaModel);
     final saved = await Navigator.of(context).push(
       MaterialPageRoute<LibraryItem>(
         builder: (_) => ReadTextScreen(
+          showTimes: model != null,
           item: widget.item,
           library: widget.library,
           job: ReadingJob(
             source: PageSource(widget.item.path, password: _password),
-            openReader: () => TesseractReader.open(widget.downloads.directory.path, [
-              for (final language in choice.languages) language.id,
-            ]),
+            openReader: () {
+              final folder = widget.downloads.directory.path;
+              final languages = [for (final language in choice.languages) language.id];
+              return model != null && choice.languages.contains(sinhala)
+                  ? SinhalaReader.open(model, folder, languages)
+                  : TesseractReader.open(folder, languages);
+            },
             onlyPage: choice.allPages ? null : page,
           ),
         ),

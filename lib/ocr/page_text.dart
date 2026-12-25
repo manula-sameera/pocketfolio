@@ -19,10 +19,13 @@ class ReadWord {
 
 @immutable
 class ReadLine {
-  const ReadLine(this.words, {this.startsParagraph = false});
+  const ReadLine(this.words, {this.startsParagraph = false, this.otherReading});
 
   final List<ReadWord> words;
   final bool startsParagraph;
+
+  /// What a second reader made of this line, if that is very different.
+  final String? otherReading;
 
   String get text => words.map((word) => word.text).join(' ');
   Rect get box => words.map((word) => word.box).reduce((a, b) => a.expandToInclude(b));
@@ -56,10 +59,13 @@ class ReadLine {
 /// The text of one page. [number] counts from 1.
 @immutable
 class PageText {
-  const PageText(this.number, this.lines);
+  const PageText(this.number, this.lines, {this.time});
 
   final int number;
   final List<ReadLine> lines;
+
+  /// How long it took to read.
+  final Duration? time;
 
   /// The text to copy, with an empty line between paragraphs.
   String get text {

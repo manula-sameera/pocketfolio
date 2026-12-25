@@ -3,17 +3,27 @@ import 'package:flutter/foundation.dart';
 /// A file that the user can add to the app.
 @immutable
 class DownloadItem {
-  const DownloadItem({required this.id, required this.url, required this.bytes, required this.sha256});
+  const DownloadItem({
+    required this.id,
+    required this.url,
+    required this.bytes,
+    required this.sha256,
+    this.ending = 'traineddata',
+  });
 
   /// Also the name that Tesseract uses for the language.
   final String id;
-  final String url;
+
+  /// Null for a file that is still being tested. It is not offered, but the user can add it from a file.
+  final String? url;
   final int bytes;
 
   /// The fingerprint of the exact file. A file that does not match is never used.
   final String sha256;
 
-  String get fileName => '$id.traineddata';
+  final String ending;
+
+  String get fileName => '$id.$ending';
 }
 
 /// The `downloads` branch of the app's own repository, at a fixed commit.
@@ -32,6 +42,15 @@ const sinhala = DownloadItem(
   url: '$_tesseractFiles/sin.traineddata',
   bytes: 1727413,
   sha256: 'bc75c6df2375a30c9f7e759fa7d4b58ae3ecf9ce72668a702d01acb13e551422',
+);
+
+/// Our own model for lines of Sinhala. Not published yet.
+const sinhalaModel = DownloadItem(
+  id: 'sinhala-reader',
+  url: null,
+  bytes: 6548459,
+  sha256: 'bca0c012e4b418345614b5b1428c67dc98c145b84d6c247a8175d0cb9e885869',
+  ending: 'onnx',
 );
 
 /// Languages that text can be read in.

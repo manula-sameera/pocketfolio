@@ -116,6 +116,24 @@ void applyLook(PageImage page, ScanLook look) {
   }
 }
 
+/// Writes the page in grey to [out], with the light evened out. Paper gets the level 200, not white.
+///
+/// Reading text works better this way than with [ScanLook.grey], whose stronger contrast loses thin strokes.
+void evenGrey(PageImage page, Uint8List out) {
+  final paper = _PaperLevels(page);
+  final data = page.data;
+  final levels = Float64List(3);
+  var i = 0;
+  for (var y = 0; y < page.height; y++) {
+    paper.startRow(y);
+    for (var x = 0; x < page.width; x++, i += 4) {
+      paper.read(x, levels);
+      final grey = 0.299 * data[i] / levels[0] + 0.587 * data[i + 1] / levels[1] + 0.114 * data[i + 2] / levels[2];
+      out[i >> 2] = min(255, (grey * 200).round());
+    }
+  }
+}
+
 int _stretch(double value, double black, double white) =>
     ((value - black) / (white - black) * 255).round().clamp(0, 255);
 
