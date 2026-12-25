@@ -1,0 +1,41 @@
+name: pocketfolio
+description: A lightweight PDF reader, scanner and editor. Documents stay on the device.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  crypto: ^3.0.8
+  ffi: ^2.2.0
+  file_picker: ^13.6.3
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  image: ^4.14.0
+  image_picker: ^1.2.4
+  intl: ^0.20.3
+  material_ui: ^1.1.0
+  path: ^1.9.0
+  path_provider: ^2.1.7
+  pdfium_dart: ^0.4.5
+  pdfrx: ^3.8.2
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/licenses/
+    - assets/fonts/Invisible.ttf
+  fonts:
+    - family: HankenGrotesk
+      fonts:
+        - asset: assets/fonts/HankenGrotesk.ttf

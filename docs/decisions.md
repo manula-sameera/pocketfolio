@@ -4,6 +4,40 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | The repository becomes public now, and language files are downloaded from its `downloads` branch. Replaces the use of Tesseract's own repository | Chosen by Manula. We control the files, and models that we train later can go there too |
+| 2026-12-25 | Pages in old Sinhala fonts are read from their picture, not converted letter by letter | Reading works for every old font. A conversion table is needed for each family |
+| 2026-12-25 | The app has the internet permission from phase 2. Only `lib/downloads/` uses it | Allowed by Manula. Needed for the optional language files |
+| 2026-12-25 | Language files come from Tesseract's own GitHub repository at a fixed commit until Manula decides where to keep them | Our repository is private, so phones cannot download from it. Each file is checked against its SHA-256 value |
+| 2026-12-25 | The app builds Tesseract itself, from `native/ocr/`. Replaces the plan to use Tesseract4Android | One small library for Android, Windows and Linux, without the old engine and image formats |
+| 2026-12-25 | The text reader is behind one small interface | A trained or larger model can replace Tesseract later |
+| 2026-12-25 | Page light is evened out before reading | Tesseract missed half of a shaded test photo without it |
+| 2026-12-25 | Read text is saved as invisible text with one code for each letter cluster | Same method as new Sinhala text, which passed in Chrome, Firefox and Acrobat |
+| 2026-12-25 | Pages that already have text are left as they are | Reading them again would put every word in the file twice |
+| 2026-12-25 | Highlights, drawings and notes are saved as standard PDF annotations, on a screen of their own | Other PDF apps can show, edit and remove them. A separate screen keeps drawing apart from scrolling and text selection |
+| 2026-12-25 | With a marking tool chosen, one finger marks and two fingers move or zoom the page | One finger cannot do both, and this is how other apps work |
+| 2026-12-25 | Saving marks replaces the app's own copy of the document. On desktop, where the app opens the user's own file, it makes a new PDF instead | A user's own file is never changed |
+| 2026-12-25 | Marks are added at the end of a signed file. Other files are written afresh | Existing signatures cover the earlier part, and removed marks do not stay hidden in other files |
+| 2026-12-25 | The edge search also prefers clearer lines | On a wooden table a faint line in the wood just outside the page was sometimes chosen. Results on the generated photos stay the same, 136 and 134 of 150. On pictures without a page it now draws an edge on 25 of 50, still never certain |
+| 2026-12-25 | On Android, photos are taken inside the app with a live view and automatic capture. Replaces opening the phone's camera app | Manula asked for it after testing on a phone. The app now needs the camera permission, and asks for it when the camera is first opened |
+| 2026-12-25 | The camera uses a small part written in Kotlin on Google's CameraX, not the `camera` Flutter package | At full photo size the package also streams full-size frames, which is too much for a Samsung A30. It also adds microphone and storage permissions |
+| 2026-12-25 | A photo is taken automatically only when the page is certain and still for about a second | On 50 test pictures without a page the search drew an edge on 24, but was certain on none. The button always works |
+| 2026-12-25 | Page edges are found from straight lines. Replaces the search by brightness alone | On a phone the old search found one page and then no more. On 150 generated photos with varied tables and light it was right on 60, and the new one on 136. On 150 others, not used for tuning, it was right on 134. Real photos are still to be checked |
+| 2026-12-25 | A page can have its own style, set in a large preview | Manula asked to see the result large before saving |
+| 2026-12-25 | The page editor always saves a new PDF and never changes the original | A mistake cannot damage the user's file |
+| 2026-12-25 | Page changes call PDFium directly, not through pdfrx | pdfrx 3.8.2 saves the wrong pages when pages of an open file are reordered or removed. `test/pdf_pages_test.dart` covers this |
+| 2026-12-25 | When pages are left out, the rest are copied to a fresh file | Deleted pages could stay hidden inside a changed copy. The fresh file has no bookmarks, form logic or password, and the app says so for locked files |
+| 2026-12-25 | Page edges, straightening and clean-up are written in Dart. Replaces OpenCV for this | It works on every platform and adds no native library to the app |
+| 2026-12-25 | The first scanner opens the phone's own camera app. The live view with automatic capture in the design comes later | No camera permission is needed, photos have full quality, and it can be tested first |
+| 2026-12-25 | A scan in progress is saved after every change | Android may close the app while the camera is open |
+| 2026-12-25 | Phase 1 app started, with the library and viewer first | The remaining screens were accepted: "looks good" |
+| 2026-12-25 | Dark theme background is `#191919`, with neutral greys | Chosen by Manula. Replaces the green-black in the first dark design |
+| 2026-12-25 | On phones the library keeps its own copy of each opened PDF. On desktop it opens the original file | Android gives the app only a temporary file, so recent files would stop opening |
+| 2026-12-25 | Android backup is turned off for the app | Backup would send the copied documents to the user's Google account |
+| 2026-12-25 | The internet permission is added only when optional downloads are built | The first version has no use for it |
+| 2026-12-25 | The reader uses pdfrx's viewer widget directly | A wrapper would repeat its whole interface. Reading file details still goes through `lib/engine/` |
+| 2026-12-25 | Android and Windows builds are made by GitHub Actions | Every change is built for both, and test files can be downloaded from the run |
+| 2026-12-25 | New Sinhala text is embedded with one glyph per letter cluster, shaped by HarfBuzz and written by PDFium | Displays, copies and searches correctly in Chrome, Firefox and Adobe Acrobat, checked by Manula. See [sinhala-pdf.md](sinhala-pdf.md) |
+| 2026-12-25 | First UI design and updated plan accepted | Manula: "looks good continue work" |
 | 2026-12-25 | UI is designed and reviewed before app screens are built | Requested by Manula |
 | 2026-12-25 | The interface is responsive. Windows and web are evaluated as targets | Result: Windows from phase 1, web after phase 2 |
 | 2026-12-25 | The app may use the internet, for optional downloads from a public GitHub repository | Keeps the base app small. Documents stay on the device |
