@@ -49,7 +49,7 @@ const sinhalaModel = DownloadItem(
   id: 'sinhala-reader',
   url: null,
   bytes: 6548459,
-  sha256: 'bca0c012e4b418345614b5b1428c67dc98c145b84d6c247a8175d0cb9e885869',
+  sha256: '86f4b74934b884592a7f50cf174d9788c8cd07b22aaac45954dc53439f5f2983',
   ending: 'onnx',
 );
 
