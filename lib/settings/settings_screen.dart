@@ -4,7 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import 'settings_store.dart';
 
-const appVersion = '0.1.0';
+const appVersion = '0.1.1';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.settings});

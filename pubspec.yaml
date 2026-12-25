@@ -1,7 +1,7 @@
 name: pocketfolio
 description: A lightweight PDF reader, scanner and editor. Documents stay on the device.
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.1.1+2
 
 environment:
   sdk: ^3.14.4

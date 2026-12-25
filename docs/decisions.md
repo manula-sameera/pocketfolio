@@ -4,6 +4,7 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | Every pull request raises the app version, in `pubspec.yaml` and in `appVersion` of the settings screen | Manula asked for it, because the app will check for updates |
 | 2026-12-25 | Tesseract's rule for throwing away dirty rows is set back to its older, milder value | The new value lost whole Sinhala lines without a sign |
 | 2026-12-25 | Our own Sinhala model runs on a small engine of our own, not on ONNX Runtime | The model needs only two kinds of step. The app stays light, and the answers are the same |
 | 2026-12-25 | While our Sinhala model is tested, the user adds its file by hand. It is in no commit and no build | Manula has not decided to publish it. The normal signed app can be used for the test |
