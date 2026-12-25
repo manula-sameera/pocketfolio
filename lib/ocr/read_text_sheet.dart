@@ -27,7 +27,7 @@ class ReadTextSheet extends StatefulWidget {
 
 class _ReadTextSheetState extends State<ReadTextSheet> {
   // Both languages, because many Sinhala pages have English words and numbers too.
-  late final Set<DownloadItem> _chosen = widget.downloads.items.toSet();
+  late final Set<DownloadItem> _chosen = readingLanguages.toSet();
   bool _allPages = true;
   bool _waiting = false;
 
@@ -36,7 +36,7 @@ class _ReadTextSheetState extends State<ReadTextSheet> {
   bool _failed = false;
 
   List<DownloadItem> get _missing => [
-    for (final item in widget.downloads.items)
+    for (final item in readingLanguages)
       if (_chosen.contains(item) && !widget.downloads.isReady(item)) item,
   ];
 
@@ -45,7 +45,7 @@ class _ReadTextSheetState extends State<ReadTextSheet> {
   Future<void> _start() async {
     // Sinhala first, so that a mixed page is read as Sinhala with English words.
     final languages = [
-      for (final item in widget.downloads.items.reversed)
+      for (final item in readingLanguages.reversed)
         if (_chosen.contains(item)) item,
     ];
     final missing = _missing;
@@ -109,7 +109,7 @@ class _ReadTextSheetState extends State<ReadTextSheet> {
               Row(
                 spacing: 10,
                 children: [
-                  for (final item in widget.downloads.items)
+                  for (final item in readingLanguages)
                     Expanded(
                       child: CheckboxListTile(
                         value: _chosen.contains(item),

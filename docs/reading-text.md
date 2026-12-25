@@ -16,13 +16,27 @@ How the app turns pictures of pages into text that can be searched and copied. A
 
 The rest of the app sees only `TextReader` in `lib/ocr/text_reader.dart`, so a trained or larger model can take Tesseract's place.
 
-`native/ocr/` builds Tesseract and Leptonica as one small library, about 2.3 MB on Linux. It leaves out Tesseract's old engine, its tools and all image formats. The build downloads the sources at exact versions and checks their SHA-256 values. The interface is four functions in `pocketfolio_ocr.h`.
+`native/ocr/` builds Tesseract and Leptonica as one small library, about 2.3 MB on Linux. It leaves out Tesseract's old engine, its tools and all image formats. The build downloads the sources at exact versions and checks their SHA-256 values. The interface is four functions in `pocketfolio_ocr.h`, and five in `line_model.h` for our own model.
 
 Tesseract runs with page setting 4, one column of text in mixed sizes. The automatic setting (3) lost the numbers of a list on a test photo. Setting 4 joins the lines of side by side columns, so `lib/ocr/columns.dart` separates them again. It looks for a gap that stays in the same place over at least three lines, with three or more words on each side on average. Tables have shorter cells and are read row by row. On 50 real Sinhala pages setting 4 also made the fewest character errors: 6.4%, against 7.4% with setting 3.
 
 On the same pages, Sinhala alone made 6.4% errors, and Sinhala with English 8.2%. But Sinhala alone turns English words into nonsense. So both are chosen at first, and the app asks the user to choose only what is on the page.
 
 Tesseract adds an invisible joiner (U+200C) after some Sinhala words. The app removes it.
+
+## Our own Sinhala reader, in testing
+
+A small model of our own reads single lines of Sinhala. How it was made and its error rates are in [ocr.md](ocr.md). It is not published, so neither the repository nor a build contains it. The app does not offer it, but **Downloads**, **Add from file** accepts exactly that file, by its SHA-256 value. Once it is there:
+
+1. Tesseract reads the page as before. Its words give the place and slope of each line.
+2. `line_picture.dart` cuts each line, levels it if needed and scales it to 48 pixels high.
+3. The model reads the lines, on up to four processors at once. Lines that are mostly English are left to Tesseract, because the model knows no English.
+4. `sinhala_reader.dart` puts back the invisible joiners, keeps English words that Tesseract is sure of, and finds the place of each word.
+5. If the two readings are less than 70% alike, or the model finds nothing, the whole line is underlined. Tapping it also shows what Tesseract read. Lines that Tesseract does not find are still lost.
+
+While the file is there, the reading screen shows how long each page took.
+
+The model needs only convolutions and sums, so `native/ocr/line_model.cpp` runs it, in about 200 lines of code. ONNX Runtime would add many megabytes to the app. `onnx_file.dart` reads the model's file. On 15 lines every answer was the same as ONNX Runtime's, in about twice its time. On 3 whole pages all 99 lines were the same as in the tool that trained the model. The code was also built for both kinds of phone processor and gave the same answers for one line in an emulator. A page takes about 1.5 seconds on the test computer, of which Tesseract needs most. No phone has been timed.
 
 ## Invisible text
 
@@ -53,5 +67,7 @@ cmake -S native -B build/native -DCMAKE_BUILD_TYPE=Release -DCMAKE_LIBRARY_OUTPU
 cmake --build build/native
 POCKETFOLIO_LIBRARIES=$PWD/build/libraries POCKETFOLIO_LANGUAGES=<folder> flutter test test/ocr_test.dart
 ```
+
+`test/sinhala_reader_test.dart` checks our own reader with tiny models that it makes itself. If `POCKETFOLIO_SINHALA_MODEL` names the real model and `POCKETFOLIO_SINHALA_CHECK` a folder with reference pages, it compares those too.
 
 Without these variables the real readings are skipped. GitHub Actions always runs them. The page picture is our own work.

@@ -85,6 +85,7 @@ class ReadingJob extends ChangeNotifier {
     );
     if (image == null) throw StateError('Page ${page.pageNumber} could not be drawn');
     final List<ReadLine> lines;
+    final watch = Stopwatch()..start();
     try {
       if (_stopped) return;
       lines = await reader.read(
@@ -97,7 +98,7 @@ class ReadingJob extends ChangeNotifier {
     } finally {
       image.dispose();
     }
-    if (lines.isNotEmpty) _pages.add(PageText(page.pageNumber, lines));
+    if (lines.isNotEmpty) _pages.add(PageText(page.pageNumber, lines, time: watch.elapsed));
   }
 
   /// Ends the work after what is read so far.
@@ -113,7 +114,7 @@ class ReadingJob extends ChangeNotifier {
     _pages[index] = PageText(page.number, [
       for (final (i, old) in page.lines.indexed)
         if (i != line) old else if (fixed.words.isNotEmpty) fixed,
-    ]);
+    ], time: page.time);
     _changed();
   }
 

@@ -17,13 +17,22 @@ import 'reading_job.dart';
 
 /// Shows text as it is read, lets the user correct it, and saves it in the PDF. Returns the new [LibraryItem].
 class ReadTextScreen extends StatefulWidget {
-  const ReadTextScreen({super.key, required this.item, required this.library, required this.job});
+  const ReadTextScreen({
+    super.key,
+    required this.item,
+    required this.library,
+    required this.job,
+    this.showTimes = false,
+  });
 
   final LibraryItem item;
   final LibraryStore library;
 
   /// Started and ended by this screen.
   final ReadingJob job;
+
+  /// Whether to say how long each page took. Only while a new model is tested.
+  final bool showTimes;
 
   @override
   State<ReadTextScreen> createState() => _ReadTextScreenState();
@@ -210,7 +219,10 @@ class _ReadTextScreenState extends State<ReadTextScreen> {
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
             sliver: SliverToBoxAdapter(
               child: Text(
-                l10n.pageNumber(page.number),
+                [
+                  l10n.pageNumber(page.number),
+                  if (page.time case final time? when widget.showTimes) l10n.seconds(time.inMilliseconds / 1000),
+                ].join('  ·  '),
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: colors.primary),
               ),
             ),
@@ -329,6 +341,20 @@ class _LineDialogState extends State<_LineDialog> {
                 textInputAction: TextInputAction.done,
                 onSubmitted: (text) => Navigator.pop(context, text),
               ),
+              if (widget.line.otherReading case final other?)
+                InkWell(
+                  onTap: () => _text.text = other,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.otherReading, style: TextStyle(fontSize: 14.5, color: AppColors.of(context).muted)),
+                        Text(other, style: const TextStyle(fontSize: 16)),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

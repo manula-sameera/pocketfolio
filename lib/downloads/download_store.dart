@@ -9,7 +9,7 @@ import 'catalog.dart';
 
 /// Optional files, kept in the app's own folder. This is the only part of the app that uses the internet.
 class DownloadStore extends ChangeNotifier {
-  DownloadStore({required this.directory, this.items = readingLanguages});
+  DownloadStore({required this.directory, this.items = const [...readingLanguages, sinhalaModel]});
 
   final Directory directory;
   final List<DownloadItem> items;
@@ -23,6 +23,9 @@ class DownloadStore extends ChangeNotifier {
 
   /// From 0 to 1 while [item] is downloading, otherwise null.
   double? progress(DownloadItem item) => _running[item]?.progress;
+
+  /// The path of a file that is ready, otherwise null.
+  String? path(DownloadItem item) => isReady(item) ? _file(item).path : null;
 
   File _file(DownloadItem item) => File(p.join(directory.path, item.fileName));
 
@@ -40,6 +43,7 @@ class DownloadStore extends ChangeNotifier {
 
   /// Returns true once the file is on the device and checked. A second call waits for the same download.
   Future<bool> download(DownloadItem item) {
+    if (item.url == null) return Future.value(isReady(item));
     if (_ready.contains(item)) return Future.value(true);
     if (_running[item] case final running?) return running.done;
     final running = _running[item] = _Running();
@@ -55,7 +59,7 @@ class DownloadStore extends ChangeNotifier {
     final part = File('${_file(item).path}.part');
     final client = running.client;
     try {
-      final request = await client.getUrl(Uri.parse(item.url));
+      final request = await client.getUrl(Uri.parse(item.url!));
       final response = await request.close();
       if (response.statusCode != HttpStatus.ok) throw HttpException('Status ${response.statusCode}');
       final out = part.openWrite();
