@@ -5,6 +5,7 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 | Date | Decision | Reason or note |
 | --- | --- | --- |
 | 2026-12-25 | New Sinhala text is embedded with one glyph per letter cluster, shaped by HarfBuzz and written by PDFium | Copies and searches exactly in Chrome and pdf.js. See [sinhala-pdf.md](sinhala-pdf.md). Proposed by the prototype, and Acrobat is still to be checked |
+| 2026-12-25 | First UI design and updated plan accepted | Manula: "looks good continue work" |
 | 2026-12-25 | UI is designed and reviewed before app screens are built | Requested by Manula |
 | 2026-12-25 | The interface is responsive. Windows and web are evaluated as targets | Result: Windows from phase 1, web after phase 2 |
 | 2026-12-25 | The app may use the internet, for optional downloads from a public GitHub repository | Keeps the base app small. Documents stay on the device |
