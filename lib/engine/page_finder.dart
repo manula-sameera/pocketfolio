@@ -286,7 +286,7 @@ class _PageFinder {
   /// From 0 to a little over 1. Gives up early when the result cannot beat [toBeat].
   double _score(List<Corner> corners, List<_Line> sides, double toBeat) {
     final size = sqrt(_area(corners) / (width * height));
-    var total = 0.0, least = 1.0;
+    var total = 0.0, least = 1.0, clear = 0.0;
     for (var i = 0; i < 4; i++) {
       final a = corners[i], b = corners[(i + 1) % 4];
       final double support;
@@ -295,13 +295,28 @@ class _PageFinder {
       } else {
         // An edge that carries on past the corners belongs to the table or the floor.
         support = _support(a, b, 0.03, 0.97) - 0.25 * _beyond(a, b);
+        clear += _clearness(a, b) / 4;
       }
       total += support;
       least = min(least, support);
-      final limit = (total + 3 - i) / 4 * 0.5 + least * 0.4 + size * 0.2;
+      final limit = (total + 3 - i) / 4 * 0.5 + least * 0.4 + size * 0.2 + (clear + (3 - i) / 4) * _clearWeight;
       if (limit <= toBeat || least < 0.3) return 0;
     }
-    return total / 4 * 0.5 + least * 0.4 + size * 0.2;
+    return total / 4 * 0.5 + least * 0.4 + size * 0.2 + clear * _clearWeight;
+  }
+
+  static const _clearWeight = 0.2;
+
+  /// How strong the edge from [a] to [b] is, from 0 to 1. Beside a page, wood grain is a much weaker line.
+  double _clearness(Corner a, Corner b) {
+    final length = a.distanceTo(b);
+    final nx = (b.y - a.y) / length, ny = -(b.x - a.x) / length;
+    var sum = 0.0;
+    for (var s = 0; s < 16; s++) {
+      final t = 0.05 + 0.9 * (s + 0.5) / 16;
+      sum += min(_changeAcross(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, nx, ny).$1.abs(), 32);
+    }
+    return sum / (16 * 32);
   }
 
   bool _onBorder(Corner a, Corner b) =>

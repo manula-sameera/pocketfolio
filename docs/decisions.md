@@ -4,6 +4,7 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | The edge search also prefers clearer lines | On a wooden table a faint line in the wood just outside the page was sometimes chosen. Results on the generated photos stay the same, 136 and 134 of 150. On pictures without a page it now draws an edge on 25 of 50, still never certain |
 | 2026-12-25 | On Android, photos are taken inside the app with a live view and automatic capture. Replaces opening the phone's camera app | Manula asked for it after testing on a phone. The app now needs the camera permission, and asks for it when the camera is first opened |
 | 2026-12-25 | The camera uses a small part written in Kotlin on Google's CameraX, not the `camera` Flutter package | At full photo size the package also streams full-size frames, which is too much for a Samsung A30. It also adds microphone and storage permissions |
 | 2026-12-25 | A photo is taken automatically only when the page is certain and still for about a second | On 50 test pictures without a page the search drew an edge on 24, but was certain on none. The button always works |

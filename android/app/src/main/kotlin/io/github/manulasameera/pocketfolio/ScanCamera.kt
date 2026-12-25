@@ -112,7 +112,7 @@ class ScanCamera(private val activity: Activity, messenger: BinaryMessenger) :
 
         override fun dispose() {
             // A new view may already have replaced this one.
-            if (view === this) stop()
+            if (this@ScanCamera.view === this) stop()
         }
     }
 
