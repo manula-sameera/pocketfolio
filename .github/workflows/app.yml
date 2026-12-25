@@ -1,0 +1,94 @@
+name: App
+
+on:
+  push:
+    paths-ignore: ['docs/**', 'prototypes/**', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.4
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - &flutter
+        name: Install Flutter
+        shell: bash
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$HOME/flutter"
+          # Windows needs its own path style here.
+          bin="$HOME/flutter/bin"
+          if [ "$RUNNER_OS" = Windows ]; then bin=$(cygpath -w "$bin"); fi
+          echo "$bin" >> "$GITHUB_PATH"
+          "$HOME/flutter/bin/flutter" config --no-analytics
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      # The Android lint step fails on Java 17.
+      JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
+    steps:
+      - uses: actions/checkout@v7
+      - *flutter
+      # Keeps one test key, so a new test build installs over the last one.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.android/debug.keystore
+          key: android-test-key-1
+      - name: Create the test key
+        run: |
+          mkdir -p ~/.android
+          [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore \
+            -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 \
+            -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
+      - name: Show the camera library's licence
+        run: |
+          find ~/.gradle/caches -name "camera-*.pom" -print -exec grep -A1 "<license>" {} \;
+      - name: Check permissions, page alignment and size
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          cd build/app/outputs/flutter-apk
+          for apk in app-*-release.apk; do
+            ls -l "$apk"
+            "$tools/aapt2" dump badging "$apk" | grep -E "^package|dkVersion|uses-permission|native-code"
+            if "$tools/aapt2" dump permissions "$apk" | grep -qE "android.permission.(INTERNET|ACCESS_NETWORK_STATE)"; then
+              echo "The app must not ask for network access yet."; exit 1
+            fi
+          done
+          "$tools/zipalign" -c -P 16 4 app-arm64-v8a-release.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pocketfolio-android
+          path: build/app/outputs/flutter-apk/app-*-release.apk
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - *flutter
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build windows --release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pocketfolio-windows
+          path: build/windows/x64/runner/Release
+          if-no-files-found: error

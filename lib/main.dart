@@ -1,0 +1,38 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'app.dart';
+import 'library/library_store.dart';
+import 'scan/scan_session.dart';
+import 'settings/settings_store.dart';
+
+Future<void> main(List<String> arguments) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Hanken Grotesk',
+    ], await rootBundle.loadString('assets/licenses/HankenGrotesk-OFL.txt'));
+    if (Platform.isAndroid) {
+      yield LicenseEntryWithLineBreaks([
+        'AndroidX CameraX',
+      ], await rootBundle.loadString('assets/licenses/AndroidX-Apache-2.0.txt'));
+      yield LicenseEntryWithLineBreaks([
+        'libyuv',
+      ], await rootBundle.loadString('assets/licenses/libyuv-BSD-3-Clause.txt'));
+    }
+  });
+  final directory = await getApplicationSupportDirectory();
+  final library = LibraryStore(directory: directory, copyFiles: Platform.isAndroid || Platform.isIOS);
+  await library.load();
+  final scan = ScanSession(directory: Directory(p.join(directory.path, 'scan')));
+  await scan.load();
+  final settings = SettingsStore(await SharedPreferences.getInstance());
+  final pdf = arguments.where((argument) => argument.toLowerCase().endsWith('.pdf')).firstOrNull;
+  runApp(PocketFolioApp(library: library, scan: scan, settings: settings, initialFile: pdf));
+}

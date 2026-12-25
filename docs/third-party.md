@@ -1,21 +1,28 @@
 # Third-party components
 
-Nothing is included in the app yet. Some components are used in the prototypes. "To confirm" means that the licence file has not been checked at a fixed version.
+Components marked "In the app" are included. Some others are used in the prototypes. "To confirm" means that the licence file has not been checked at a fixed version.
 
 | Component | Use | Licence | Status |
 | --- | --- | --- | --- |
 | Flutter | Interface | BSD 3-Clause | To confirm |
-| [pdfrx](https://pub.dev/packages/pdfrx) | Viewing and page changes | MIT | Seen on its package page |
+| [pdfrx](https://pub.dev/packages/pdfrx) 3.8.2 | Viewing and page changes | MIT | In the app. Licence file checked |
 | PDFium build 8216, from [pypdfium2](https://pypi.org/project/pypdfium2/) 5.16.0 | PDF engine | BSD 3-Clause, with parts under other licences | Licence files checked for the prototype. The app will use the build that pdfrx installs, to confirm |
 | [HarfBuzz](https://github.com/harfbuzz/harfbuzz/blob/14.4.0/COPYING) 14.4.0 | Text shaping | Old MIT | Licence file checked. harfbuzz_ffi does not include this file, so the app must add it to its licence page |
 | [harfbuzz_ffi](https://pub.dev/packages/harfbuzz_ffi) 0.5.1 | Calls HarfBuzz from Dart and builds it for each platform | MIT | Licence file checked |
 | [ffi](https://pub.dev/packages/ffi) 2.2.0 | Memory helpers for native calls | BSD 3-Clause | Licence file checked |
-| OpenCV | Image cleanup | Apache 2.0 | To confirm |
+| [pdfium_dart](https://pub.dev/packages/pdfium_dart) 0.4.5 | Calling PDFium from Dart | MIT | In the app, already part of pdfrx. Licence file checked |
+| [image_picker](https://pub.dev/packages/image_picker) 1.2.4 | Choosing photos | BSD 3-Clause and Apache 2.0 | In the app. Licence file checked |
+| [CameraX](https://developer.android.com/jetpack/androidx/releases/camera) 1.6.2 (camera2, lifecycle, view) | The camera on Android | Apache 2.0 | In the app, with its licence. The [project's licence file](https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt) is checked. Each part's own package file for 1.6.2 also names Apache 2.0, as printed by the Android build |
+| [libyuv](https://chromium.googlesource.com/libyuv/libyuv/), inside CameraX's core part | Picture conversion | BSD 3-Clause | In the app, with its licence. Licence text taken from a [GitHub copy](https://github.com/lemenkov/libyuv/blob/main/LICENSE) of the project |
+| [image](https://pub.dev/packages/image) 4.14.0 | Writing JPEG files | MIT | In the app. Licence file checked |
 | [Tesseract4Android](https://github.com/adaptech-cz/Tesseract4Android) | OCR on Android | Apache 2.0 | Seen on a fork's page |
 | [Tesseract data](https://github.com/tesseract-ocr/tessdata_best) | OCR model | Apache 2.0 | Licence file checked |
 | [flutter_onnxruntime](https://pub.dev/packages/flutter_onnxruntime) | Running OCR models | MIT | Seen on its package page |
 | [LightOnOCR-2-1B Sinhala](https://huggingface.co/avishadilhara/sinhala-lightonocr-2-1b-Qlora) | Optional OCR model | Apache 2.0 | Seen on its model page. Base model to confirm |
-| Hanken Grotesk | Interface font | OFL 1.1 | To confirm |
+| [Hanken Grotesk](https://github.com/google/fonts/tree/main/ofl/hankengrotesk) | Interface font | OFL 1.1 | In the app, with its licence. Licence file checked |
+| [file_picker](https://pub.dev/packages/file_picker) 13.6.3 | Choosing a file | MIT | In the app. Licence file checked |
+| [shared_preferences](https://pub.dev/packages/shared_preferences) 2.5.6, [path_provider](https://pub.dev/packages/path_provider) 2.1.7, [material_ui](https://pub.dev/packages/material_ui) 1.14.0 | Settings, app folders, interface parts | BSD 3-Clause | In the app. Licence files checked |
+| [intl](https://pub.dev/packages/intl) 0.20.3, [path](https://pub.dev/packages/path) 1.9.1 | Dates and translations, file paths | BSD 3-Clause | In the app. Licence files checked |
 | [Noto Sans Sinhala](https://github.com/notofonts/sinhala) 3.000 | Font for new text | OFL 1.1 | Licence file checked and kept [beside the font](../prototypes/sinhala_pdf/fonts/OFL.txt) |
 | [pandukabhaya](https://pypi.org/project/pandukabhaya/) | FM Abhaya font mapping | MIT | Seen on its package page |
 | [nkpdfsign](https://pub.dev/packages/nkpdfsign) | Certificate signing, possible | MIT | Seen on its package page |
