@@ -7,9 +7,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../downloads/download_store.dart';
+import '../engine/pdf_forms.dart';
+import '../forms/form_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../library/library_store.dart';
+import '../edit/edit_screen.dart';
+import '../edit/sign_sheet.dart';
 import '../engine/old_fonts.dart';
+import '../engine/page_items.dart';
 import '../engine/pdf_pages.dart';
 import '../markup/markup_screen.dart';
 import '../markup/page_place.dart';
@@ -23,14 +28,23 @@ import '../widgets/page_number_dialog.dart';
 import '../widgets/password_dialog.dart';
 import 'search_pattern.dart';
 
-enum _ReaderAction { readText, editPages, saveCopy }
+enum _ReaderAction { fillForm, editText, sign, readText, editPages, saveCopy }
 
 class ReaderScreen extends StatefulWidget {
-  const ReaderScreen({super.key, required this.item, required this.library, required this.downloads});
+  const ReaderScreen({
+    super.key,
+    required this.item,
+    required this.library,
+    required this.downloads,
+    this.offerForm = true,
+  });
 
   final LibraryItem item;
   final LibraryStore library;
   final DownloadStore downloads;
+
+  /// Whether to point out that the document is a form.
+  final bool offerForm;
 
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
@@ -48,6 +62,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Timer? _savePage;
   bool _searching = false;
   bool _oldFont = false;
+  bool _form = false;
+  bool _formHint = false;
   bool _showPages = true;
   int _passwordAttempts = 0;
   String? _password;
@@ -170,6 +186,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
   }
 
+  Future<void> _checkForm(PdfDocument document) async {
+    if (await hasForm(document) && mounted) {
+      setState(() {
+        _form = true;
+        _formHint = widget.offerForm;
+      });
+    }
+  }
+
+  Widget _formBanner(AppLocalizations l10n) => MaterialBanner(
+    content: Text(l10n.formFound),
+    actions: [
+      TextButton(onPressed: () => setState(() => _formHint = false), child: Text(l10n.notNow)),
+      TextButton(onPressed: () => unawaited(_fillForm(l10n)), child: Text(l10n.fillIn)),
+    ],
+  );
+
   Widget _oldFontHint(AppLocalizations l10n) => MaterialBanner(
     content: Text(l10n.oldFontHint),
     actions: [
@@ -184,10 +217,61 @@ class _ReaderScreenState extends State<ReaderScreen> {
     ],
   );
 
-  Future<void> _readText(AppLocalizations l10n) async {
+  bool get _mayChangeContents {
+    const bit = 8;
     final permissions = _document?.permissions;
-    const mayChangeContents = 8;
-    if (permissions != null && !(permissions.allowsCopying && permissions.permissions & mayChangeContents != 0)) {
+    return permissions == null || permissions.permissions & bit != 0;
+  }
+
+  Future<void> _fillForm(AppLocalizations l10n) async {
+    const filling = 1 << 8, annotating = 1 << 5;
+    final permissions = _document?.permissions;
+    if (permissions != null && permissions.permissions & (filling | annotating) == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.formProtected)));
+      return;
+    }
+    setState(() => _formHint = false);
+    final saved = await Navigator.of(context).push(
+      MaterialPageRoute<LibraryItem>(
+        builder: (_) =>
+            FormScreen(item: widget.item, library: widget.library, firstPage: _page.value, password: _password),
+      ),
+    );
+    if (saved != null) await _switchTo(saved);
+  }
+
+  Future<void> _edit(AppLocalizations l10n, [Signature? signature]) async {
+    if (!_mayChangeContents) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.editProtected)));
+      return;
+    }
+    final saved = await Navigator.of(context).push(
+      MaterialPageRoute<LibraryItem>(
+        builder: (_) => EditScreen(
+          item: widget.item,
+          library: widget.library,
+          firstPage: _page.value,
+          password: _password,
+          signature: signature,
+        ),
+      ),
+    );
+    if (saved != null) await _switchTo(saved);
+  }
+
+  Future<void> _sign(AppLocalizations l10n) async {
+    final signature = await showModalBottomSheet<Signature>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => const SignSheet(),
+    );
+    if (signature != null && mounted) await _edit(l10n, signature);
+  }
+
+  Future<void> _readText(AppLocalizations l10n) async {
+    if (!(_document?.permissions?.allowsCopying ?? true) || !_mayChangeContents) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.textProtected)));
       return;
     }
@@ -223,7 +307,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => ReaderScreen(item: item, library: widget.library, downloads: widget.downloads),
+        builder: (_) =>
+            ReaderScreen(item: item, library: widget.library, downloads: widget.downloads, offerForm: false),
       ),
     );
   }
@@ -278,6 +363,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 child: Column(
                   children: [
                     if (_oldFont) _oldFontHint(l10n),
+                    if (_formHint) _formBanner(l10n),
                     Expanded(child: _viewer(l10n, colors)),
                   ],
                 ),
@@ -308,6 +394,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         onViewerReady: (document, _) {
           setState(() => _document = document);
           unawaited(_checkFonts(document));
+          unawaited(_checkForm(document));
         },
         errorBannerBuilder: (context, error, _, _) => ColoredBox(
           color: colors.canvas,
@@ -393,11 +480,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
           tooltip: l10n.moreOptions,
           enabled: document != null,
           onSelected: (action) => switch (action) {
+            _ReaderAction.fillForm => unawaited(_fillForm(l10n)),
+            _ReaderAction.editText => unawaited(_edit(l10n)),
+            _ReaderAction.sign => unawaited(_sign(l10n)),
             _ReaderAction.readText => unawaited(_readText(l10n)),
             _ReaderAction.editPages => unawaited(_editPages(l10n)),
             _ReaderAction.saveCopy => unawaited(_saveCopy(l10n)),
           },
           itemBuilder: (context) => [
+            if (_form) PopupMenuItem(value: _ReaderAction.fillForm, child: Text(l10n.fillForm)),
+            PopupMenuItem(value: _ReaderAction.editText, child: Text(l10n.editText)),
+            PopupMenuItem(value: _ReaderAction.sign, child: Text(l10n.sign)),
             PopupMenuItem(value: _ReaderAction.readText, child: Text(l10n.readText)),
             PopupMenuItem(value: _ReaderAction.editPages, child: Text(l10n.editPages)),
             PopupMenuItem(value: _ReaderAction.saveCopy, child: Text(l10n.saveCopy)),

@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart' as p;
 import 'package:pdfrx/pdfrx.dart';
 
 import '../engine/marks.dart';
@@ -10,6 +8,7 @@ import '../engine/pdf_marks.dart';
 import '../engine/pdf_pages.dart';
 import '../l10n/app_localizations.dart';
 import '../library/library_store.dart';
+import '../library/save_edited.dart';
 import '../theme.dart';
 import '../widgets/discard_dialog.dart';
 import 'mark_dialogs.dart';
@@ -106,26 +105,23 @@ class _MarkupScreenState extends State<MarkupScreen> {
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
-    final folder = await Directory.systemTemp.createTemp('marks');
     try {
-      final target = p.join(folder.path, 'marked.pdf');
-      await writeMarks(
-        source: PageSource(widget.item.path, password: widget.password),
-        added: _edits.added,
-        removed: _edits.removed.toList(),
-        target: target,
-      );
-      final saved = await widget.library.saveChanges(
+      final saved = await saveEdited(
+        l10n,
+        widget.library,
         widget.item.copyWith(lastPage: _page),
-        target,
-        newName: '${l10n.editedName(p.basenameWithoutExtension(widget.item.name))}.pdf',
+        (target) => writeMarks(
+          source: PageSource(widget.item.path, password: widget.password),
+          added: _edits.added,
+          removed: _edits.removed.toList(),
+          target: target,
+        ),
       );
       if (!widget.item.ownsFile) _message(l10n.savedToLibrary(saved.name));
       if (mounted) Navigator.pop(context, saved);
     } on Exception {
       _message(l10n.marksFailed);
     } finally {
-      await folder.delete(recursive: true);
       if (mounted) setState(() => _busy = false);
     }
   }

@@ -20,6 +20,10 @@ Future<void> main(List<String> arguments) async {
       'Hanken Grotesk',
     ], await rootBundle.loadString('assets/licenses/HankenGrotesk-OFL.txt'));
     yield LicenseEntryWithLineBreaks([
+      'Noto Sans Sinhala',
+    ], await rootBundle.loadString('assets/licenses/NotoSansSinhala-OFL.txt'));
+    yield LicenseEntryWithLineBreaks(['HarfBuzz'], await rootBundle.loadString('assets/licenses/HarfBuzz-OldMIT.txt'));
+    yield LicenseEntryWithLineBreaks([
       'Tesseract OCR',
       'Tesseract language data',
     ], await rootBundle.loadString('assets/licenses/Tesseract-Apache-2.0.txt'));

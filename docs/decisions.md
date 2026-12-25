@@ -4,6 +4,11 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | New text uses one font, Noto Sans Sinhala, in its version with Latin letters. The hinting is left out | It has both scripts, so mixed lines look even. The usual version lacks £, €, • and accented letters. Hinting is only for small old screens and would nearly double the size |
+| 2026-12-25 | Text is shaped by HarfBuzz through our own small library in `native/text/`. Replaces harfbuzz_ffi | 0.3 MB instead of 3.3 MB on Linux, because it has only the few functions that are needed |
+| 2026-12-25 | Replacing text covers the old text with the colour of the paper. The app says that the old text stays in the file | True text editing comes in phase 5. A cover is not redaction, and people must not mistake it for that |
+| 2026-12-25 | Form answers are written into the form's own fields, so the form can be changed again. Sinhala answers also get a drawing of their letters | A form's own font has no Sinhala, and PDFium does not shape it. The field still holds the real text |
+| 2026-12-25 | A drawn signature is saved as lines on the page. It is kept on the device for next time only if the user leaves the tick on | Lines stay sharp at every size. Android backup is off, so the kept signature does not leave the device |
 | 2026-12-25 | The repository becomes public now, and language files are downloaded from its `downloads` branch. Replaces the use of Tesseract's own repository | Chosen by Manula. We control the files, and models that we train later can go there too |
 | 2026-12-25 | Pages in old Sinhala fonts are read from their picture, not converted letter by letter | Reading works for every old font. A conversion table is needed for each family |
 | 2026-12-25 | The app has the internet permission from phase 2. Only `lib/downloads/` uses it | Allowed by Manula. Needed for the optional language files |
