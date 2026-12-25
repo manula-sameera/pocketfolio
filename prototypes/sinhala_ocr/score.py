@@ -9,13 +9,24 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
-from metrics import body_errors, errors, interval, rate
+from metrics import body_errors, errors, interval, lost_lines, rate
+
+# Passages in the reference text that are not on the scanned page.
+CORRECTIONS = Path(__file__).with_name("corrections.json")
 
 
 def load_pages(folder):
     lines = (line for f in sorted(folder.glob("*.jsonl"))
              for line in f.read_text(encoding="utf-8").splitlines())
-    return [json.loads(line) for line in lines]
+    pages = [json.loads(line) for line in lines]
+    corrections = json.loads(CORRECTIONS.read_text(encoding="utf-8"))
+    for fix in corrections:
+        for page in pages:
+            if page["id"] == fix["id"]:
+                if fix["remove"] not in page["text"]:
+                    raise SystemExit(f"The correction for {fix['id']} does not fit its page")
+                page["text"] = page["text"].replace(fix["remove"], "")
+    return pages
 
 
 def score(run, pages, keep_joiners, whole_page, header_sets):
@@ -29,6 +40,7 @@ def score(run, pages, keep_joiners, whole_page, header_sets):
             result = errors(page["text"], text, keep_joiners)
         else:
             result = body_errors(page["text"], text, page["set"] in header_sets, keep_joiners)
+        result["lost"] = lost_lines(page["text"], text, page["set"] in header_sets)
         sets[page["set"]].append(result)
         sets["all"].append(result)
     return sets
@@ -48,8 +60,8 @@ def main():
 
     pages = load_pages(args.pages)
     print("| Run | Set | Pages | Character error | 95% interval | Median page "
-          "| Word error | Seconds a page | Peak MB |")
-    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+          "| Word error | Pages with lost lines | Seconds a page | Peak MB |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for run in args.runs:
         stats_file = run / "stats.json"
         stats = json.loads(stats_file.read_text()) if stats_file.exists() else {}
@@ -63,6 +75,7 @@ def main():
             median = statistics.median(r["char_edits"] / r["chars"] for r in results)
             print(f"| {run.name} | {name} | {len(results)} | {rate(results):.2%} "
                   f"| {low:.2%} to {high:.2%} | {median:.2%} | {rate(results, 'word'):.2%} "
+                  f"| {sum(r['lost'] > 0 for r in results)} "
                   f"| {seconds} | {memory} |")
 
 

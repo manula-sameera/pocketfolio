@@ -1,6 +1,6 @@
 import unittest
 
-from metrics import body_errors, errors, normalise, rate
+from metrics import body_errors, errors, lost_lines, normalise, rate
 
 
 class MetricsTest(unittest.TestCase):
@@ -23,6 +23,11 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(body_errors(page, "ලංකා රජය\nනීතිය", True)["char_edits"], 0)
         self.assertEqual(body_errors("ලංකා රජය\nනීතිය", page + "\n12", False)["char_edits"], 0)
         self.assertEqual(body_errors("ලංකා රජය\nනීතිය", "ලංක රජය\nනීතිය", False)["char_edits"], 1)
+
+    def test_skipped_line_is_lost(self):
+        lines = ["උපදේශක සභාවේ සාමාජිකයකු", "ගැසට් පත්‍රයේ පළ කරනු ලබන", "රජයේ සේවයේ නිලධරයකු"]
+        self.assertEqual(lost_lines("\n".join(lines), "\n".join(lines), False), 0)
+        self.assertEqual(lost_lines("\n".join(lines), lines[0] + "\n" + lines[2], False), 1)
 
     def test_known_counts(self):
         result = errors("ලංකා රජය", "ලංක රජය")

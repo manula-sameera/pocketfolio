@@ -50,6 +50,28 @@ def body_errors(reference, prediction, reference_header, keep_joiners=False, mar
     return min(cuts, key=lambda cut: cut["char_edits"])
 
 
+def lost_lines(reference, prediction, reference_header):
+    """Count reference lines that are missing, replaced or far out of place.
+
+    A line is lost if fewer than half of its characters are matched when the whole
+    page is aligned. This finds skipped paragraphs, which a low average can hide.
+    """
+    if reference_header:
+        reference = reference.strip().split("\n\n", 1)[1]
+    lines = [normalise(line) for line in reference.splitlines()]
+    lines = [line for line in lines if len(line) >= 10]
+    aligned = Levenshtein.opcodes(" ".join(lines), normalise(prediction))
+    matched = [False] * len(" ".join(lines))
+    for op in aligned:
+        if op.tag == "equal":
+            matched[op.src_start:op.src_end] = [True] * (op.src_end - op.src_start)
+    lost = start = 0
+    for line in lines:
+        lost += sum(matched[start:start + len(line)]) < len(line) / 2
+        start += len(line) + 1
+    return lost
+
+
 def rate(pages, unit="char"):
     """Total edits over total reference length, so long pages count for more."""
     return sum(p[f"{unit}_edits"] for p in pages) / sum(p[f"{unit}s"] for p in pages)
