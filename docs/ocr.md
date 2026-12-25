@@ -130,6 +130,6 @@ The model learned from the [line set by Path Nirvana](https://huggingface.co/dat
 
 Some of the scanned books carry a printed notice, "Non-commercial distribution". `lines.py` leaves out all 13 books where it was found, and all library pages, because some of those have it too.
 
-The notice was looked for by reading the top and bottom of each page with OCR. A first check of up to 6 pages a book missed one book. The second check covered every available page of the 20 books that are used (2,801 pages), and a sample of 539 pages from the two other sources. It found the notice in one more book, on 114 of its 150 pages, and nowhere else. OCR can still miss a notice, and pages that are not in the data set were not seen.
+The notice was looked for by reading the top and bottom of each page with OCR. A first check of up to 6 pages a book missed one book. The second check covered every available page of the 20 books that the second model had used (2,801 pages), and a sample of 539 pages from the two other sources. It found the notice in one more book, on 114 of its 150 pages, and nowhere else. OCR can still miss a notice, and pages that are not in the data set were not seen.
 
 Two earlier models are only for measuring and **must not be published**. The first used 11 books with the notice and the second used one. Their error was the same. In the [score table](../prototypes/sinhala_ocr/results/scores-2026-12-25.md) they are `own-trial` and `own-second`, and the model described here is `own`.
