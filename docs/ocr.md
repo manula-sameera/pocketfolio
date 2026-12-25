@@ -1,10 +1,10 @@
 # OCR
 
-No ready-made model is both small and accurate for Sinhala. The likely result is a small default model that we train ourselves, plus a large optional one for stronger devices.
+No ready-made model is small, accurate and complete for Sinhala. Tesseract is good enough for clean modern print and stays the default. It is weak on old print, so the next step is to train a small model of our own. See [Results](#results).
 
 ## Candidates
 
-Character error rates are published figures, not our own measurements.
+The error rates in this table are published figures. Our own measurements are under [Results](#results).
 
 | Model | Size | Sinhala character error | Licence | Role |
 | --- | --- | --- | --- | --- |
@@ -31,7 +31,9 @@ The published figures come from different pages, so they cannot be ranked agains
 | [sinhala-pali-ocr](https://huggingface.co/datasets/pathnirvana/sinhala-pali-ocr) | Scanned Buddhist books, 1870s to 2000s, 480 test pages | CC BY 4.0 | 25 pages |
 | [AksharaOCR](https://ieee-dataport.org/documents/aksharaocr-real-world-image-based-sinhala-and-sinhala-english-mixed-ocr-datasets) | Over 24,000 lines from real printed documents with uneven light | CC BY 4.0 | Not available yet: needs an IEEE DataPort subscription |
 
-Before the two LightOnOCR models are compared, check that no test page was in either model's training pages. The books set includes 410 Acts pages, which may overlap with the legal set.
+The 25 Acts pages come from 25 different years. The 25 book pages are Sinhala text from three books, and leave out the Pali pages, the Acts pages and the pages transcribed by an AI model.
+
+According to the data set pages, no test page was used to train the matching model. The Acts were split by page, though, so the Acts model has seen other pages of some of the same Acts. Its result on Acts may be flattering.
 
 No open set of phone photographs of whole Sinhala pages was found. Simulated photographs are used first, and real ones are still needed.
 
@@ -53,6 +55,49 @@ No open set of phone photographs of whole Sinhala pages was found. Simulated pho
 
 ## Results
 
-No accuracy has been measured on real pages yet. The test tool is ready in [prototypes/sinhala_ocr](../prototypes/sinhala_ocr/README.md). The pages could not be downloaded on 25 December 2026, because the workspace blocked Hugging Face.
+Measured on 25 December 2026 on 50 real scanned pages, 25 from Acts and 25 from books. The full table is in [results](../prototypes/sinhala_ocr/results/scores-2026-12-25.md), and the method is in the [test tool](../prototypes/sinhala_ocr/README.md).
 
-The tool was checked on four computer-made pages, which are too easy to say anything about real accuracy. They did show one thing to handle in the app: Tesseract adds invisible joiners (U+200C) after some words. These would break search and copying, so the app must remove them.
+| | Tesseract `sin` | LightOnOCR for Acts | LightOnOCR for old books |
+| --- | --- | --- | --- |
+| Download | 1.7 MB | 1.1 GB | 1.1 GB |
+| Character error, all 50 pages | 6.4% (4.9 to 7.9) | 3.3% (2.5 to 4.2) | 1.6% (1.1 to 2.4) |
+| Acts from 2000 to 2015, 16 pages | 2.3% | 0.6% | 1.0% |
+| Acts from 1981 to 1989, 9 pages | 14.9% | 1.4% | 3.4% |
+| Books, 25 pages | 5.3% | 5.5% | 1.3% |
+| Word error, all 50 pages | 25.8% | 13.7% | 7.2% |
+| Pages with lost lines | 1 | 0 | 3 |
+| Time a page on 4 server cores | About 2 seconds, on 1 core | About 85 seconds | About 85 seconds |
+| Licence | Apache 2.0 | Apache 2.0 | Apache 2.0 |
+
+The numbers in brackets are 95% intervals. The large models were tested in an 8-bit form to keep the download small. No phone has been timed yet.
+
+### What this means
+
+- **Tesseract stays the default for now.** It passes the 5% limit on modern print but not over all pages (6.4%), so by the rule above it should be trained further. Old print with broken letters is where it fails.
+- **Search will miss words.** One word in four has at least one wrong character with Tesseract. On modern Acts it is about one in twelve.
+- **The large models do not suit phones.** They need more than 1 GB and take over a minute a page even on a server.
+- **The books model can skip text without a sign.** On one page a paragraph is missing, although the rest reads well. With the repetition penalty that its page recommends (1.05), another page had one paragraph replaced by a copy of the next. Without the penalty that page was correct, so the table uses no penalty. The remaining cases also appear at full precision, so the 8-bit form is not the cause. Any use of this model needs a check against a second reader.
+
+### Settings for Tesseract
+
+| Setting | Result |
+| --- | --- |
+| Page setting (psm) 4 | 6.4%. Setting 6 gave 6.7% and setting 3, the default, gave 7.4%, because they mix up the reading order more often |
+| `sin` alone | `sin+eng` was worse on these pages: 8.2%, with lost lines on 6 pages. The pages hold very little English |
+| Small `tessdata_fast` file | The larger `tessdata_best` file gave no clear gain: 7.2% against 7.4%, at setting 3 |
+| `script/Sinhala` | 7.6%, at setting 3 |
+| Cleanup before reading | Simulated photographs went from 12.2% to 7.6%. Clean scans did not change |
+| Invisible joiners | Tesseract adds U+200C after many words. The app must remove them, or search and copying break |
+
+### Limits of this test
+
+- The photographs were simulated. Real phone photographs are still needed.
+- There were no newspapers, forms, letters or tables. All three books are Buddhist texts.
+- The settings were chosen on the same pages that they are reported on, so the best one may look slightly better than it is.
+- Reference texts of books come from corrected editions, and their authors expect 1 to 2% of differences from the print. One passage that was not on its page was removed from the reference.
+
+### Training a small model
+
+The [line set by Path Nirvana](https://huggingface.co/datasets/pathnirvana/sinhala-pali-ocr-lines) has 638,692 printed lines with text, under CC BY 4.0, and includes old print. Its authors trained a small line reader on it, but we found no published copy of that model. It is the best starting point for our own.
+
+Pages from two of the three test books carry a printed notice, "Non-commercial distribution". Leave those books out of training until their terms are clear.
