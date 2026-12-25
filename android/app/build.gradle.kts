@@ -35,7 +35,7 @@ android {
     // The text recognition engine.
     externalNativeBuild {
         cmake {
-            path = file("../../native/ocr/CMakeLists.txt")
+            path = file("../../native/CMakeLists.txt")
         }
     }
 

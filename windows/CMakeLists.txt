@@ -58,7 +58,7 @@ add_subdirectory("runner")
 include(flutter/generated_plugins.cmake)
 
 # The text recognition engine.
-add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../native/ocr" ocr)
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../native" native)
 
 
 # === Installation ===
@@ -81,7 +81,7 @@ install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
 install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)
 
-install(TARGETS pocketfolio_ocr RUNTIME DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+install(TARGETS pocketfolio_ocr pocketfolio_text RUNTIME DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
   COMPONENT Runtime)
 
 install(FILES "${FLUTTER_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"

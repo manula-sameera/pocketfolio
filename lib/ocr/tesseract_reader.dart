@@ -5,8 +5,8 @@ import 'dart:isolate';
 import 'dart:ui';
 
 import 'package:ffi/ffi.dart';
-import 'package:path/path.dart' as p;
 
+import '../engine/native_library.dart';
 import '../engine/page_image.dart';
 import 'columns.dart';
 import 'page_text.dart';
@@ -145,16 +145,7 @@ List<ReadLine> parseWords(String table, double pointsPerPixel) {
   return lines;
 }
 
-final _library = DynamicLibrary.open(ocrLibraryPath);
-
-/// Where the engine is. Tests set `POCKETFOLIO_OCR_LIBRARY`, because they do not run inside the built app.
-String get ocrLibraryPath {
-  if (Platform.environment['POCKETFOLIO_OCR_LIBRARY'] case final path?) return path;
-  if (Platform.isAndroid) return 'libpocketfolio_ocr.so';
-  final folder = p.dirname(Platform.resolvedExecutable);
-  return Platform.isWindows ? p.join(folder, 'pocketfolio_ocr.dll') : p.join(folder, 'lib', 'libpocketfolio_ocr.so');
-}
-
+final _library = openNative('pocketfolio_ocr');
 final _open = _library.lookupFunction<_Open, _Open>('pf_ocr_open');
 final _readPage = _library.lookupFunction<_ReadNative, _ReadDart>('pf_ocr_read');
 final _freeText = _library.lookupFunction<Void Function(Pointer<Utf8>), void Function(Pointer<Utf8>)>(
