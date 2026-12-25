@@ -24,6 +24,10 @@ On the same pages, Sinhala alone made 6.4% errors, and Sinhala with English 8.2%
 
 Tesseract adds an invisible joiner (U+200C) after some Sinhala words. The app removes it.
 
+## Lost lines
+
+Tesseract throws away a row that has many more dots than letters, as dirt. Version 5.4 made this rule stricter, and small Sinhala signs count as dots, so real lines were lost without any sign. One clean scan came back with 17 of its 38 lines. The app sets `textord_noise_normratio` to 6, the value that earlier versions used. On 50 real scans, lost lines fell from 23 to 2, and wrong characters from 6.95% to 6.27%. When Tesseract is updated, check this again.
+
 ## Our own Sinhala reader, in testing
 
 A small model of our own reads single lines of Sinhala. How it was made and its error rates are in [ocr.md](ocr.md). It is not published, so neither the repository nor a build contains it. The app does not offer it, but **Downloads**, **Add from file** accepts exactly that file, by its SHA-256 value. Once it is there:
