@@ -4,6 +4,13 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-25 | Phase 1 app started, with the library and viewer first | The remaining screens were accepted: "looks good" |
+| 2026-12-25 | Dark theme background is `#191919`, with neutral greys | Chosen by Manula. Replaces the green-black in the first dark design |
+| 2026-12-25 | On phones the library keeps its own copy of each opened PDF. On desktop it opens the original file | Android gives the app only a temporary file, so recent files would stop opening |
+| 2026-12-25 | Android backup is turned off for the app | Backup would send the copied documents to the user's Google account |
+| 2026-12-25 | The internet permission is added only when optional downloads are built | The first version has no use for it |
+| 2026-12-25 | The reader uses pdfrx's viewer widget directly | A wrapper would repeat its whole interface. Reading file details still goes through `lib/engine/` |
+| 2026-12-25 | Android and Windows builds are made by GitHub Actions | Every change is built for both, and test files can be downloaded from the run |
 | 2026-12-25 | New Sinhala text is embedded with one glyph per letter cluster, shaped by HarfBuzz and written by PDFium | Displays, copies and searches correctly in Chrome, Firefox and Adobe Acrobat, checked by Manula. See [sinhala-pdf.md](sinhala-pdf.md) |
 | 2026-12-25 | First UI design and updated plan accepted | Manula: "looks good continue work" |
 | 2026-12-25 | UI is designed and reviewed before app screens are built | Requested by Manula |

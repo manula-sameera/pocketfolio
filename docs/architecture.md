@@ -11,7 +11,17 @@ Proposed on 25 December 2026. The prototypes may change it.
 | Engine interface (Dart) | One set of functions for PDF, shaping, OCR and image cleanup | Yes |
 | Engines | PDFium, HarfBuzz, OpenCV, Tesseract or ONNX Runtime | Same source, built per platform |
 
-The interface never calls an engine directly. This matters for the web: Android and Windows call native code through Dart FFI, but the web needs a WebAssembly build of the same code.
+The interface never calls an engine directly, with one exception: the reader uses pdfrx's viewer widget, which already works on every platform. This matters for the web: Android and Windows call native code through Dart FFI, but the web needs a WebAssembly build of the same code.
+
+## Code
+
+| Folder | Contents |
+| --- | --- |
+| `lib/library/` | The list of recent files, saved as `library.json` in the app's own folder, and its screen |
+| `lib/reader/` | Viewer, search, page thumbnails and password prompt |
+| `lib/settings/` | Theme choice and settings screen |
+| `lib/engine/` | Reads a PDF's page count and draws its first page once, for the library |
+| `lib/l10n/` | Interface text |
 
 ## Components
 

@@ -1,6 +1,6 @@
 # UI design
 
-**Status:** first screens accepted by Manula on 25 December 2026. Tools, forms, signing, settings, empty, locked-file and dark screens were added after that and are waiting for review.
+**Status:** all screens listed here were accepted by Manula on 25 December 2026, with the dark background changed to `#191919`. The library, reader, locked-file and settings screens are built. The app shows only features that work, so navigation has Library and Settings until the others are built.
 
 Design canvas: https://claude.ai/artifact/1i2rXZxMC9zcKqTy19QvSA (private until it is shared)
 
@@ -23,16 +23,16 @@ Not designed yet: redact, compare, search results, and tablet and desktop versio
 | Highlight | Yellow `#F5B82E`, used for scanning edges |
 | Background | `#EEF2F1`, with white surfaces |
 | Text | `#12211F`, secondary `#4B5C59` |
-| Fonts | Hanken Grotesk, with Noto Sans Sinhala for Sinhala |
+| Fonts | Hanken Grotesk, with the device's own Sinhala font for Sinhala, to keep the app small |
 | Touch targets | At least 44 pixels |
 
 ## Dark theme
 
 | Item | Value |
 | --- | --- |
-| Background | `#101A18`, with `#1A2725` surfaces |
+| Background | `#191919`, with `#242424` surfaces and `#3D3D3D` lines |
 | Main colour | `#6CC7BC`, with dark text on buttons |
-| Text | `#E9F0EE`, secondary `#A9BAB6` |
+| Text | `#ECECEC`, secondary `#B3B3B3` |
 
 PDF pages stay white in the dark theme, so that colours in the document are shown correctly. The theme can be automatic, light or dark.
 
