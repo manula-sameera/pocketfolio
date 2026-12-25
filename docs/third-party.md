@@ -1,20 +1,33 @@
 # Third-party components
 
-Nothing is included in the app yet. "To confirm" means that the licence file has not been checked at a fixed version.
+Nothing is included in the app yet. Some components are used in the prototypes. "To confirm" means that the licence file has not been checked at a fixed version.
 
 | Component | Use | Licence | Status |
 | --- | --- | --- | --- |
 | Flutter | Interface | BSD 3-Clause | To confirm |
 | [pdfrx](https://pub.dev/packages/pdfrx) | Viewing and page changes | MIT | Seen on its package page |
-| PDFium | PDF engine | BSD and Apache 2.0 | To confirm |
-| HarfBuzz | Text shaping | MIT-style | To confirm |
+| PDFium build 8216, from [pypdfium2](https://pypi.org/project/pypdfium2/) 5.16.0 | PDF engine | BSD 3-Clause, with parts under other licences | Licence files checked for the prototype. The app will use the build that pdfrx installs, to confirm |
+| [HarfBuzz](https://github.com/harfbuzz/harfbuzz/blob/14.4.0/COPYING) 14.4.0 | Text shaping | Old MIT | Licence file checked. harfbuzz_ffi does not include this file, so the app must add it to its licence page |
+| [harfbuzz_ffi](https://pub.dev/packages/harfbuzz_ffi) 0.5.1 | Calls HarfBuzz from Dart and builds it for each platform | MIT | Licence file checked |
+| [ffi](https://pub.dev/packages/ffi) 2.2.0 | Memory helpers for native calls | BSD 3-Clause | Licence file checked |
 | OpenCV | Image cleanup | Apache 2.0 | To confirm |
 | [Tesseract4Android](https://github.com/adaptech-cz/Tesseract4Android) | OCR on Android | Apache 2.0 | Seen on a fork's page |
 | [Tesseract data](https://github.com/tesseract-ocr/tessdata_best) | OCR model | Apache 2.0 | Licence file checked |
 | [flutter_onnxruntime](https://pub.dev/packages/flutter_onnxruntime) | Running OCR models | MIT | Seen on its package page |
 | [LightOnOCR-2-1B Sinhala](https://huggingface.co/avishadilhara/sinhala-lightonocr-2-1b-Qlora) | Optional OCR model | Apache 2.0 | Seen on its model page. Base model to confirm |
 | Hanken Grotesk | Interface font | OFL 1.1 | To confirm |
-| [Noto Sans Sinhala](https://fontsource.org/fonts/noto-sans-sinhala/about) | Font for new text | OFL 1.1 | Seen on its font page |
+| [Noto Sans Sinhala](https://github.com/notofonts/sinhala) 3.000 | Font for new text | OFL 1.1 | Licence file checked and kept [beside the font](../prototypes/sinhala_pdf/fonts/OFL.txt) |
 | [pandukabhaya](https://pypi.org/project/pandukabhaya/) | FM Abhaya font mapping | MIT | Seen on its package page |
 | [nkpdfsign](https://pub.dev/packages/nkpdfsign) | Certificate signing, possible | MIT | Seen on its package page |
 | [sinhala-ocr-lk-acts-1010](https://huggingface.co/datasets/avishadilhara/sinhala-ocr-lk-acts-1010) | OCR tests and training | CC BY 4.0 | Needs credit |
+
+## Development tools
+
+These run checks only and are never shipped.
+
+| Component | Use | Licence | Status |
+| --- | --- | --- | --- |
+| [lints](https://pub.dev/packages/lints) 6.1.0, [test](https://pub.dev/packages/test) 1.34.0 | Dart checks | BSD 3-Clause | Licence files checked |
+| [pdf.js](https://www.npmjs.com/package/pdfjs-dist) 6.5.438 | Viewer check | Apache 2.0 | Licence file checked |
+| [Playwright](https://www.npmjs.com/package/playwright) 1.63.0 | Runs Chromium for the viewer check | Apache 2.0 | Licence file checked |
+| Poppler 24.02 | Viewer check, run as a separate program | GPL | To confirm. Not included in the repository |
