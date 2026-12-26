@@ -25,8 +25,10 @@ PF_OCR_API int32_t pf_model_sum(void* model, int32_t first, int32_t second, int3
 
 // Reads a picture of [width] columns, with 0 for black and 1 for paper. The last value must have one row.
 //
-// Writes the best channel of each column to [best], which has room for [room] of them. Returns their number, or -1.
+// Writes the best channel of each column to [best], and how sure it is, from 0 to 1, to [certainty]. Both have room for
+// [room] columns. Returns their number, or -1.
 // Several threads may use one model at the same time.
-PF_OCR_API int32_t pf_model_read(const void* model, const float* picture, int32_t width, int32_t* best, int32_t room);
+PF_OCR_API int32_t pf_model_read(const void* model, const float* picture, int32_t width, int32_t* best,
+                                 float* certainty, int32_t room);
 
 PF_OCR_API void pf_model_close(void* model);

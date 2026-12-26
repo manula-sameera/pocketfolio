@@ -74,8 +74,11 @@ The two LightOnOCR models are read in two steps, because this was the fastest wa
 
    ```
    python3 small_model/lines.py --lines LINES_FOLDER --acts ACTS_TRAINING_FILES
-   python3 small_model/train.py --minutes 100
+   python3 small_model/drawn_lines.py --fonts GOOGLE_FONTS/ofl --latin LIBERATION_FONTS/*.ttf --count 40000
+   python3 small_model/train.py --minutes 120
    ```
+
+   `drawn_lines.py` adds lines drawn in modern fonts, with English words, codes and wrong spellings. The scanned lines have almost none of these. Training stops at the time limit. If it is interrupted, the same command continues it.
 
 3. Read the test pages and score them as above. Use `scan_clean` or `photo_clean`.
 

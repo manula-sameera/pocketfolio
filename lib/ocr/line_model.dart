@@ -1,6 +1,7 @@
 import 'dart:ffi';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
@@ -10,7 +11,9 @@ import 'line_picture.dart';
 import 'onnx_file.dart';
 
 /// Text from one line, with the place of each letter from the left side of the page, in pixels.
-typedef LineText = List<({String letter, double x})>;
+///
+/// The certainty is from 0 to 1.
+typedef LineText = List<({String letter, double x, double certainty})>;
 
 /// Our own small network, which reads one line of Sinhala print. The code that runs it is in `native/ocr/`.
 ///
@@ -26,8 +29,9 @@ class LineModel {
 
   /// What the answers mean. Answer 0 means nothing new, and answer 1 is the space.
   static const characters =
-      ' !"\'()*,-./0123456789:;=>?IVX[]ivxංඃඅආඇඈඉඊඋඌඍඑඒඔඕඖකඛගඝඞඟචඡජඣඤඥටඨඩඪණඬතථදධනඳපඵබභමඹයරලවශෂසහළ'
-      '\u0DCA\u0DCF\u0DD0\u0DD1\u0DD2\u0DD3\u0DD4\u0DD6\u0DD8\u0DD9\u0DDA\u0DDB\u0DDC\u0DDD\u0DDE\u0DF2—';
+      ' !"%&\'()*+,-./0123456789:;=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]abcdefghijklmnopqrstuvwxyzං'
+      '\u0D83අආඇඈඉඊඋඌඍඑඒඓඔඕඖකඛගඝඞඟචඡජඣඤඥටඨඩඪණඬතථදධනඳපඵබභමඹයරලවශෂසහළෆ\u0DCA\u0DCF\u0DD0\u0DD1\u0DD2\u0DD3'
+      '\u0DD4\u0DD6\u0DD8\u0DD9\u0DDA\u0DDB\u0DDC\u0DDD\u0DDE\u0DF2—•';
 
   /// Loads an ONNX file. Throws a [FormatException] if it is not a network that can be used here.
   static Future<LineModel> open(String path) async => LineModel._(
@@ -114,13 +118,20 @@ class LineModel {
     final picture = arena<Float>(line.pixels.length)..asTypedList(line.pixels.length).setAll(0, line.pixels);
     final room = line.width ~/ _step + 8;
     final best = arena<Int32>(room);
-    final count = _read(Pointer.fromAddress(model), picture, line.width, best, room);
+    final sure = arena<Float>(room);
+    final count = _read(Pointer.fromAddress(model), picture, line.width, best, sure, room);
     if (count < 0) throw const FormatException('A line could not be read');
-    return [
-      for (var i = 0; i < count; i++)
-        if (best[i] > 0 && best[i] <= characters.length && (i == 0 || best[i] != best[i - 1]))
-          (letter: characters[best[i] - 1], x: line.left + (i + 0.5) * _step * line.scale),
-    ];
+    final LineText text = [];
+    for (var i = 0; i < count; i++) {
+      if (best[i] == 0 || best[i] > characters.length || i > 0 && best[i] == best[i - 1]) continue;
+      // The same answer in the next columns is the same letter.
+      var certainty = sure[i];
+      for (var n = i + 1; n < count && best[n] == best[i]; n++) {
+        certainty = max(certainty, sure[n]);
+      }
+      text.add((letter: characters[best[i] - 1], x: line.left + (i + 0.5) * _step * line.scale, certainty: certainty));
+    }
+    return text;
   });
 
   void close() {
@@ -172,7 +183,7 @@ final _sum = _library
     );
 final _read = _library
     .lookupFunction<
-      Int32 Function(Pointer<Void>, Pointer<Float>, Int32, Pointer<Int32>, Int32),
-      int Function(Pointer<Void>, Pointer<Float>, int, Pointer<Int32>, int)
+      Int32 Function(Pointer<Void>, Pointer<Float>, Int32, Pointer<Int32>, Pointer<Float>, Int32),
+      int Function(Pointer<Void>, Pointer<Float>, int, Pointer<Int32>, Pointer<Float>, int)
     >('pf_model_read');
 final _close = _library.lookupFunction<Void Function(Pointer<Void>), void Function(Pointer<Void>)>('pf_model_close');

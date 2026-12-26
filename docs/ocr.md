@@ -1,6 +1,6 @@
 # OCR
 
-No ready-made model is small, accurate and complete for Sinhala. Tesseract is good enough for clean modern print and stays the default for now. A small model of our own makes about a quarter of its errors on scans, in a 6.5 MB download. It is not in the app yet. See [Our own small model](#our-own-small-model).
+No ready-made model is small, accurate and complete for Sinhala. Tesseract is good enough for clean modern print and stays the default for now. A small model of our own makes about a fifth of its errors on scans, in a 6.6 MB download. The app can use it, but it is not published yet. See [Our own small model](#our-own-small-model).
 
 ## Candidates
 
@@ -124,12 +124,31 @@ On 25 December 2026 a small line reader was trained from nothing. Tesseract stil
 
 No test page was used for training. Two of the three test books were left out completely, and on their 16 pages the error was 1.5%, against 4.2% for Tesseract. Other pages of the third book were used, and other pages of the same Acts may have been. The way that sloping lines are straightened was tuned on the 50 test pages, so the photograph result may be flattering.
 
+#### Modern office print
+
+The table above is for the version of 25 December. Manula then tried the reader on a scanned office document of five pages from 2025. It made **more** errors there than Tesseract: 4.4% against 3.7%. The model had learned only from old books and Acts, so it mixed up letters that look alike in a modern font, lost English codes, and "corrected" the document's own spelling. Dirt above a line made the letters too small, and table cells ran together.
+
+The version of 26 December is the current one. It learned from the same scanned lines and 38,000 lines drawn in six modern open fonts, with English words, codes, bullets and wrong spellings (`drawn_lines.py`). The app also ignores dirt beside a line and reads table cells one by one. Everything below is measured with the app's own code.
+
+| Character error | Tesseract `sin+eng` | 25 December | 26 December |
+| --- | --- | --- | --- |
+| Office document, 5 pages | 3.7% | 4.4% | 1.2% |
+| 50 scans | 8.6% | 1.5% | 1.3% (0.9 to 1.7) |
+| 50 simulated photographs | 8.3% | 3.4% | 2.8% (1.8 to 4.1) |
+| Scans with lost lines | 4 | 4 | 1 |
+
+- On the office document, 6.6% of the words had an error, against 15% for Tesseract. The most common one left was a short "ි" for a long "ී".
+- **The office result may be flattering.** It is one document. It showed what to add to the training, and some of its common English words are in the word list. None of its lines or Sinhala text were used for training. The right text was typed by Claude from the pictures and not checked by a second reader.
+- Taking Tesseract's word where the model is unsure helped the older version, but made this one slightly worse, so the app does not do it.
+- The app underlines words that the model is unsure of. On the office document that was about a quarter of the wrong words, and 2% of the right ones.
+- The document is not in the repository.
+
 #### Rights to the training data
 
-The model learned from the [line set by Path Nirvana](https://huggingface.co/datasets/pathnirvana/sinhala-pali-ocr-lines) and the training part of the [Acts set](https://huggingface.co/datasets/avishadilhara/sinhala-ocr-lk-acts-1010). Both are published under CC BY 4.0, so both must be credited wherever the model is offered.
+The model learned from the [line set by Path Nirvana](https://huggingface.co/datasets/pathnirvana/sinhala-pali-ocr-lines) and the training part of the [Acts set](https://huggingface.co/datasets/avishadilhara/sinhala-ocr-lk-acts-1010). Both are published under CC BY 4.0, so both must be credited wherever the model is offered. The drawn lines use words from the same two sources, in fonts under the Open Font License, which does not cover what is made with a font.
 
 Some of the scanned books carry a printed notice, "Non-commercial distribution". `lines.py` leaves out all 13 books where it was found, and all library pages, because some of those have it too.
 
 The notice was looked for by reading the top and bottom of each page with OCR. A first check of up to 6 pages a book missed one book. The second check covered every available page of the 20 books that the second model had used (2,801 pages), and a sample of 539 pages from the two other sources. It found the notice in one more book, on 114 of its 150 pages, and nowhere else. OCR can still miss a notice, and pages that are not in the data set were not seen.
 
-Two earlier models are only for measuring and **must not be published**. The first used 11 books with the notice and the second used one. Their error was the same. In the [score table](../prototypes/sinhala_ocr/results/scores-2026-12-25.md) they are `own-trial` and `own-second`, and the model described here is `own`.
+Two earlier models are only for measuring and **must not be published**. The first used 11 books with the notice and the second used one. Their error was the same. In the [score table](../prototypes/sinhala_ocr/results/scores-2026-12-25.md) they are `own-trial` and `own-second`. The version of 25 December is `own`, and that of 26 December is `own-modern`.
