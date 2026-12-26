@@ -48,8 +48,8 @@ const sinhala = DownloadItem(
 const sinhalaModel = DownloadItem(
   id: 'sinhala-reader',
   url: null,
-  bytes: 6548459,
-  sha256: '86f4b74934b884592a7f50cf174d9788c8cd07b22aaac45954dc53439f5f2983',
+  bytes: 6579098,
+  sha256: '730c17ba9e15a2a719a97f670f77d59b73ae2bf2a2e9d55b8bdf04b3fdff688b',
   ending: 'onnx',
 );
 

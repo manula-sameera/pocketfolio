@@ -4,6 +4,8 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-26 | The small Sinhala model also learns from lines drawn in modern fonts, with English words and wrong spellings. This version replaces the one of 25 December | Manula's scanned office document had more errors than with Tesseract. They fell from 4.4% to 1.2%, and scans and photographs got better too. See [ocr.md](ocr.md#modern-office-print) |
+| 2026-12-26 | Table cells are read one by one, and words that the model is unsure of are underlined | Cells ran together, and until now only lines that differed a lot from Tesseract's reading were marked |
 | 2026-12-25 | The automatic tests get the language files with Git, not from GitHub's plain file address | That address answered with error 503 twice in one evening and stopped a release |
 | 2026-12-25 | The app looks for a newer release once a day and offers to install it. This can be turned off. Replaces using the internet for optional downloads only | Manula asked for updates from the repository's releases on Android and Windows. No document data is sent |
 | 2026-12-25 | Every pull request that changes the app raises its version, and merging into `main` publishes a release | Manula asked for it, because the app looks for updates. `pubspec.yaml` is the only place that holds the version, and a check enforces it |

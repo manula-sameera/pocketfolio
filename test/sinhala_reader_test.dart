@@ -123,6 +123,7 @@ void main() {
     expect(text.map((letter) => letter.letter), [' ', ' ']);
     expect(text.first.x, closeTo(42, 8));
     expect(text.last.x, closeTo(122, 8));
+    expect(text.map((letter) => letter.certainty), everyElement(inInclusiveRange(0.5, 1)));
     malloc.free(page);
     model.close();
 
@@ -134,8 +135,8 @@ void main() {
   group('two readings of a line', () {
     ReadWord word(String text, double left, double right, [int certainty = 96]) =>
         ReadWord(text, Rect.fromLTRB(left, 10, right, 20), certainty: certainty);
-    LineText letters(String text, double start, double step) => [
-      for (final (i, letter) in text.split('').indexed) (letter: letter, x: start + i * step),
+    LineText letters(String text, double start, double step, [double certainty = 1]) => [
+      for (final (i, letter) in text.split('').indexed) (letter: letter, x: start + i * step, certainty: certainty),
     ];
 
     test('the model replaces the text, and words keep their places', () {
@@ -170,6 +171,13 @@ void main() {
       expect(isForeign(ReadLine([word('BO', 0, 20), word('RAW', 30, 60)])), isFalse);
     });
 
+    test('words that the model is unsure of are marked', () {
+      ReadWord read(double certainty) =>
+          combine(ReadLine([word('කල', 0, 25)]), letters('කළ', 5, 10, certainty), 1, 1).words.single;
+      expect((read(0.5).text, read(0.5).doubtful), ('කළ', true));
+      expect(read(0.9).doubtful, isFalse);
+    });
+
     test('very different or empty readings are marked', () {
       final line = ReadLine([word('ලංකාවේ තේ', 0, 60)]);
       final different = combine(line, letters('මහනුවර', 5, 10), 1, 1);
@@ -180,6 +188,32 @@ void main() {
 
     test('invisible joiners come back', () {
       expect(restoreJoiners('ශ්රී විද්යාව කාර්ය'), 'ශ්‍රී විද්‍යාව කාර්ය');
+    });
+
+    test('cells of a table are read one by one', () {
+      final line = ReadLine([
+        word('ලංකා', 0, 40),
+        word('ව', 45, 60),
+        word('|', 62, 63),
+        word('තේ', 65, 80),
+        word('කල', 120, 140),
+      ]);
+      expect(splitCells(line).map((cell) => cell.map((word) => word.text).join(' ')), ['ලංකා ව', 'තේ', 'කල']);
+      final onlyRule = ReadLine([word('|', 0, 1)]);
+      expect(splitCells(onlyRule).single, onlyRule.words);
+    });
+
+    test('dirt above one word does not make the line higher', () {
+      List<ReadWord> words(double firstTop) => [
+        ReadWord('අ', Rect.fromLTRB(0, firstTop, 10, 20)),
+        for (var i = 1; i < 6; i++) ReadWord('අ', Rect.fromLTRB(i * 15, 10, i * 15 + 10, 20)),
+      ];
+      LineArea area(double firstTop) => lineAreas([
+        [words(firstTop)],
+      ], 1).single.single;
+      expect((area(2).top, area(2).height), (10, 10));
+      // A small difference is normal between letters.
+      expect((area(9).top, area(9).height), (9, 11));
     });
 
     test('likeness ignores spaces and invisible letters', () {

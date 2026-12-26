@@ -33,16 +33,17 @@ Tesseract throws away a row that has many more dots than letters, as dirt. Versi
 A small model of our own reads single lines of Sinhala. How it was made and its error rates are in [ocr.md](ocr.md). It is not published, so neither the repository nor a build contains it. The app does not offer it, but **Downloads**, **Add from file** accepts exactly that file, by its SHA-256 value. Once it is there:
 
 1. Tesseract reads the page as before. Its words give the place and slope of each line.
-2. `line_picture.dart` cuts each line, levels it if needed and scales it to 48 pixels high.
-3. The model reads the lines, on up to four processors at once. Lines that are mostly English are left to Tesseract, because the model knows no English. Such a line needs at least one English word of five letters or more that Tesseract is 90% sure of. If over half of the lines on a page are mostly English, one is not needed.
-4. `sinhala_reader.dart` puts back the invisible joiners, keeps English words of five letters or more that Tesseract is 90% sure of, and finds the place of each word.
-5. If the two readings are less than 50% alike, or the model finds nothing, the whole line is underlined. Tapping it also shows what Tesseract read. Many wrong lines are not marked, and lines that Tesseract does not find are still lost.
+2. Table cells are read one by one. A new cell starts after a drawn rule, or after a gap wider than 1.6 times the height of the words. If dirt makes one word stick out above or below a line, the other words give its height.
+3. `line_picture.dart` cuts each line, levels it if needed and scales it to 48 pixels high.
+4. The model reads the lines, on up to four processors at once. Lines that are mostly English are left to Tesseract, because the model saw little English. Such a line needs at least one English word of five letters or more that Tesseract is 90% sure of. If over half of the lines on a page are mostly English, one is not needed.
+5. `sinhala_reader.dart` puts back the invisible joiners, keeps English words of five letters or more that Tesseract is 90% sure of, and finds the place of each word.
+6. A word is underlined if the model is less than 70% sure of one of its letters. If the two readings are less than 50% alike, or the model finds nothing, the whole line is underlined. Tapping it also shows what Tesseract read. Many wrong lines are not marked, and lines that Tesseract does not find are still lost.
 
-Tesseract often takes a broken Sinhala word for a short English one, and is sure of it. So shorter English words are kept only beside a longer one. A short English word alone in a Sinhala line is therefore lost.
+Tesseract often takes a broken Sinhala word for a short English one, and is sure of it. So Tesseract's shorter English words are kept only beside a longer one. Elsewhere the model reads them itself, such as "(KPI)" in a Sinhala line.
 
 While the file is there, the reading screen shows how long each page took.
 
-The model needs only convolutions and sums, so `native/ocr/line_model.cpp` runs it, in about 200 lines of code. ONNX Runtime would add many megabytes to the app. `onnx_file.dart` reads the model's file. On 15 lines every answer was the same as ONNX Runtime's, in about twice its time. On 3 whole pages all 99 lines were the same as in the tool that trained the model. The code was also built for both kinds of phone processor and gave the same answers for one line in an emulator. Through the whole app, wrong characters are 1.53% on 50 real scans and 3.25% on 50 simulated photos after a clean-up. On 4 of the scans and 9 of the photos some line is lost. About 2.5% of the lines on the scans are marked. Real scans in English or in both languages are not tested. A page takes about 1.5 seconds on the test computer, of which Tesseract needs most. No phone has been timed.
+The model needs only convolutions and sums, so `native/ocr/line_model.cpp` runs it, in about 200 lines of code. ONNX Runtime would add many megabytes to the app. `onnx_file.dart` reads the model's file. On 15 lines every answer was the same as ONNX Runtime's, in about twice its time. On 3 whole pages all 99 lines were the same as in the tool that trained the model. The code was also built for both kinds of phone processor and gave the same answers for one line in an emulator. Through the whole app, wrong characters are 1.29% on 50 real scans and 2.80% on 50 simulated photos after a clean-up. On 1 of the scans and 6 of the photos some line is lost. About 10% of the lines on the scans have an underlined word. Real scans in English or in both languages are not tested. A page takes about 1.5 seconds on the test computer, of which Tesseract needs most. No phone has been timed.
 
 ## Invisible text
 

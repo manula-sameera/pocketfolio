@@ -4,6 +4,7 @@
 #include "simddetect.h"
 
 #include <algorithm>
+#include <cmath>
 #include <vector>
 
 namespace {
@@ -168,7 +169,8 @@ PF_OCR_API int32_t pf_model_sum(void* handle, int32_t first, int32_t second, int
   return count;
 }
 
-PF_OCR_API int32_t pf_model_read(const void* handle, const float* picture, int32_t width, int32_t* best, int32_t room) {
+PF_OCR_API int32_t pf_model_read(const void* handle, const float* picture, int32_t width, int32_t* best,
+                                 float* certainty, int32_t room) {
   const auto* model = static_cast<const Model*>(handle);
   if (width < 1 || width > 20000 || model->steps.empty() || model->shapes.back().height != 1) return -1;
   // The step after which each value is no longer needed.
@@ -211,7 +213,11 @@ PF_OCR_API int32_t pf_model_read(const void* handle, const float* picture, int32
   if (scores.width > room) return -1;
   for (int x = 0; x < scores.width; x++) {
     const float* column = scores.at(0, x);
-    best[x] = static_cast<int32_t>(std::max_element(column, column + scores.channels) - column);
+    const float* top = std::max_element(column, column + scores.channels);
+    best[x] = static_cast<int32_t>(top - column);
+    float sum = 0;
+    for (int c = 0; c < scores.channels; c++) sum += std::exp(column[c] - *top);
+    certainty[x] = 1 / sum;
   }
   return scores.width;
 }

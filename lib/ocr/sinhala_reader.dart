@@ -16,8 +16,8 @@ import 'text_reader.dart';
 
 /// Tesseract finds the lines, and our own model reads the Sinhala ones again.
 ///
-/// The model knows no English, so English words keep Tesseract's reading. Where the two readings of a line differ a
-/// lot, the words are marked as doubtful.
+/// English lines and longer English words keep Tesseract's reading, because the model saw little English. Where the two
+/// readings of a line differ a lot, the words are marked as doubtful.
 class SinhalaReader implements TextReader {
   SinhalaReader._(this._tesseract, this._model);
 
@@ -51,13 +51,18 @@ class SinhalaReader implements TextReader {
     final PagePicture(:width, :height, :dotsPerInch) = picture;
     final grey = malloc<Uint8>(width * height);
     try {
-      final lines = await _tesseract.read(
+      final found = await _tesseract.read(
         picture,
         grey: grey,
         onProgress: onProgress == null ? null : (part) => onProgress(part * _firstPart),
       );
+      final cells = [for (final line in found) splitCells(line)];
+      final lines = [
+        for (final (i, line) in found.indexed)
+          ReadLine(cells[i].expand((cell) => cell).toList(), startsParagraph: line.startsParagraph),
+      ];
       final pointsPerPixel = 72 / dotsPerInch;
-      final areas = lineAreas(lines, pointsPerPixel);
+      final areas = lineAreas(cells, pointsPerPixel);
       final result = List<ReadLine>.of(lines);
       // On a page in English, unsure words are still English.
       final english = lines.where(_mostlyLatin).length * 2 > lines.length;
@@ -71,9 +76,12 @@ class SinhalaReader implements TextReader {
       Future<void> work() async {
         while (waiting.isNotEmpty && !_stopped) {
           final i = waiting.removeFirst();
-          final area = areas[i];
-          final text = await _readLine(model, page, width, height, area);
-          result[i] = combine(lines[i], text, pointsPerPixel, area.height * 0.12 * pointsPerPixel);
+          final LineText text = [];
+          for (final area in areas[i]) {
+            if (text.isNotEmpty) text.add((letter: ' ', x: area.left.toDouble(), certainty: 1));
+            text.addAll(await _readLine(model, page, width, height, area));
+          }
+          result[i] = combine(lines[i], text, pointsPerPixel, areas[i].first.height * 0.12 * pointsPerPixel);
           onProgress?.call(_firstPart + (1 - _firstPart) * ++done / count);
         }
       }
@@ -106,25 +114,75 @@ class SinhalaReader implements TextReader {
 Future<LineText> _readLine(int model, int page, int width, int height, LineArea area) =>
     Isolate.run(() => LineModel.read(model, page, width, height, area));
 
-/// Where [lines] are in the picture, and how much each one slopes.
-List<LineArea> lineAreas(List<ReadLine> lines, double pointsPerPixel) {
-  final slopes = [for (final line in lines) _slope(line.words)];
+/// The words of [line] in groups that are read one by one, such as the cells of a table.
+///
+/// The model was trained on lines of running text, and reads letters into a wide gap or a drawn rule.
+List<List<ReadWord>> splitCells(ReadLine line) {
+  final words = line.words.where((word) => !_rule.hasMatch(word.text)).toList();
+  if (words.isEmpty) return [line.words];
+  final gap = 1.6 * _middle([for (final word in words) word.box.height]);
+  final cells = <List<ReadWord>>[];
+  var right = 0.0, afterRule = true;
+  for (final word in line.words) {
+    if (_rule.hasMatch(word.text)) {
+      afterRule = true;
+      continue;
+    }
+    if (afterRule || word.box.left - right > gap) {
+      cells.add([word]);
+      right = word.box.right;
+    } else {
+      cells.last.add(word);
+      right = max(right, word.box.right);
+    }
+    afterRule = false;
+  }
+  return cells;
+}
+
+/// What Tesseract makes of a line between two cells of a table.
+final _rule = RegExp(r'^[|\u0965]+$');
+
+/// Where the [cells] of each line are in the picture, and how much each line slopes.
+List<List<LineArea>> lineAreas(List<List<List<ReadWord>>> cells, double pointsPerPixel) {
+  final lines = [for (final line in cells) line.expand((cell) => cell).toList()];
+  final slopes = [for (final words in lines) _slope(words)];
   // The slope of a line with few words is unsure, so it takes the slope of the page.
   final page = _middle([
-    for (final (i, line) in lines.indexed)
-      if (line.words.length >= 4) slopes[i],
+    for (final (i, words) in lines.indexed)
+      if (words.length >= 4) slopes[i],
   ]);
   return [
-    for (final (i, line) in lines.indexed)
-      if (line.box case final box)
-        (
-          left: (box.left / pointsPerPixel).round(),
-          top: (box.top / pointsPerPixel).round(),
-          width: max(1, (box.width / pointsPerPixel).round()),
-          height: max(1, (box.height / pointsPerPixel).round()),
-          slope: line.words.length >= 4 ? slopes[i] : page,
-        ),
+    for (final (i, line) in cells.indexed)
+      [for (final cell in line) _area(cell, lines[i].length >= 4 ? slopes[i] : page, pointsPerPixel)],
   ];
+}
+
+LineArea _area(List<ReadWord> words, double slope, double pointsPerPixel) {
+  var box = words.map((word) => word.box).reduce((a, b) => a.expandToInclude(b));
+  if (words.length >= 4) {
+    // Dirt above or below one word would make the whole line too high, and its letters too small for the model.
+    double level(ReadWord word) => slope * (word.box.center.dx - box.center.dx);
+    final tops = [for (final word in words) word.box.top - level(word)]..sort();
+    final bottoms = [for (final word in words) word.box.bottom - level(word)]..sort();
+    final skip = max(1, (words.length * 0.15).floor());
+    final room = slope.abs() * box.width / 2;
+    final top = tops[skip] - room, bottom = bottoms[bottoms.length - 1 - skip] + room;
+    final much = 0.12 * (bottom - top);
+    box = Rect.fromLTRB(
+      box.left,
+      top - box.top > much ? top : box.top,
+      box.right,
+      box.bottom - bottom > much ? bottom : box.bottom,
+    );
+  }
+  return (
+    left: (box.left / pointsPerPixel).round(),
+    top: (box.top / pointsPerPixel).round(),
+    width: max(1, (box.width / pointsPerPixel).round()),
+    height: max(1, (box.height / pointsPerPixel).round()),
+    slope: slope,
+  );
 }
 
 /// The middle one of the slopes between words that are far apart.
@@ -145,13 +203,13 @@ double _middle(List<double> numbers) {
 final _latin = RegExp('[A-Za-z]');
 final _sinhala = RegExp('[\u0D80-\u0DFF]');
 
-/// Roman numerals are the only Latin letters that the model knows.
+/// Roman numerals are common in Sinhala print, so they do not make a line English.
 final _romanNumeral = RegExp(r'^[^A-Za-z]*[IVXivx]+[^A-Za-z]*$');
 
 bool _isEnglish(ReadWord word) =>
     _latin.allMatches(word.text).length >= 2 && !_sinhala.hasMatch(word.text) && !_romanNumeral.hasMatch(word.text);
 
-/// Whether a line is mostly English, which the model cannot read.
+/// Whether a line is mostly English, which Tesseract reads better.
 ///
 /// Tesseract also takes broken Sinhala for short English words, so one sure and longer word is needed.
 bool isForeign(ReadLine line) => _mostlyLatin(line) && line.words.any(_surelyEnglish);
@@ -178,25 +236,26 @@ ReadLine combine(ReadLine line, LineText text, double pointsPerPixel, double spa
   }
   final area = line.box;
   final words = <ReadWord>[];
-  var letters = '', left = area.left, first = 0.0, last = 0.0;
+  var letters = '', left = area.left, first = 0.0, last = 0.0, sure = 1.0;
   void finish(double right) {
     if (letters.isEmpty) return;
     final box = _heightOf(line, Rect.fromLTRB(min(left, first), area.top, max(right, last), area.bottom));
     if (!english.any((word) => word.box.left < box.center.dx && word.box.right > box.center.dx)) {
-      words.add(ReadWord(restoreJoiners(letters), box));
+      words.add(ReadWord(restoreJoiners(letters), box, certainty: (sure * 100).round()));
     }
     letters = '';
   }
 
-  for (final (:letter, :x) in text) {
+  for (final (:letter, :x, :certainty) in text) {
     final at = (x * pointsPerPixel).clamp(area.left, area.right);
     if (letter == ' ') {
       finish(at - space);
       left = at + space;
       continue;
     }
-    if (letters.isEmpty) first = at;
+    if (letters.isEmpty) (first, sure) = (at, 1);
     letters += letter;
+    sure = min(sure, certainty);
     last = at;
   }
   finish(area.right);

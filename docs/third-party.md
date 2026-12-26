@@ -65,7 +65,9 @@ Used only by the prototypes and not shipped with the app.
 | ONNX 1.24.0 | Converts the small model | Apache 2.0 | Seen in its package details |
 | ONNX Runtime 1.32.0, ONNX Script 0.7.2, onnxconverter-common 1.16.0 | Convert and check the small model | MIT | Seen in their package details |
 | Transformers 5.27.1, PEFT 0.22.0 | Load the large models | Apache 2.0 | Seen in their package details |
-| Pillow 13.0.0 | Opens pictures | MIT-CMU | Seen in its package details |
+| Pillow 13.0.0, with Raqm 0.11.0, HarfBuzz 14.5.0 and FriBidi 1.0.13 in its package | Opens pictures and draws training lines | MIT-CMU. FriBidi is LGPL 2.1, and the others are MIT | Pillow seen in its package details, the others to confirm |
+| Abhaya Libre, Noto Serif Sinhala, Noto Sans Sinhala, Yaldevi, Gemunu Libre and Maname from [google/fonts](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl), commit ba5b6e5 | Drawn training lines for the small model. The fonts are not in the model | OFL 1.1 | Licence files checked |
+| Liberation fonts 2.1.5, Ubuntu package | English letters in the drawn training lines | OFL 1.1 | Licence file checked |
 
 ## Development tools
 
