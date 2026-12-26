@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../updates/update_settings.dart';
 import '../updates/update_store.dart';
+import 'developer_section.dart';
 import 'settings_store.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -67,6 +68,8 @@ class SettingsScreen extends StatelessWidget {
                   applicationVersion: updates.currentVersion.name,
                 ),
               ),
+              heading(l10n.aboutDeveloper),
+              const DeveloperSection(),
             ],
           ),
         ),

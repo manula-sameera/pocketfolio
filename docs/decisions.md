@@ -4,6 +4,9 @@ Newest first. An entry is never rewritten. A later entry replaces it.
 
 | Date | Decision | Reason or note |
 | --- | --- | --- |
+| 2026-12-26 | The app looks for a newer release each time it is opened. Replaces once a day | Manula asked for it. Coming back to a running app counts as opening it, with a pause of 10 minutes between checks, because Android often keeps apps running |
+| 2026-12-26 | The app icon is a page in a yellow shirt pocket on the app's green. On Android it is drawn as shapes, not pictures | Manula asked for an icon in place of Flutter's. It shows the name, and uses the app's own colours. Android 8 and later need no picture files |
+| 2026-12-26 | Settings has a part about the developer, with the name Manula and links to the GitHub profile and the source code. It has no email address | Manula asked for the part. Only details that are already public are shown |
 | 2026-12-26 | The small Sinhala model also learns from lines drawn in modern fonts, with English words and wrong spellings. This version replaces the one of 25 December | Manula's scanned office document had more errors than with Tesseract. They fell from 4.4% to 1.2%, and scans and photographs got better too. See [ocr.md](ocr.md#modern-office-print) |
 | 2026-12-26 | Table cells are read one by one, and words that the model is unsure of are underlined | Cells ran together, and until now only lines that differed a lot from Tesseract's reading were marked |
 | 2026-12-25 | The automatic tests get the language files with Git, not from GitHub's plain file address | That address answered with error 503 twice in one evening and stopped a release |

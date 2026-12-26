@@ -26,6 +26,17 @@ Not designed yet: redact, compare, search results, and tablet and desktop versio
 | Fonts | Hanken Grotesk, with the device's own Sinhala font for Sinhala, to keep the app small |
 | Touch targets | At least 44 pixels |
 
+## App icon
+
+A page in a shirt pocket. `design/icon.svg` is the original. When it changes, change these files too:
+
+| File | For |
+| --- | --- |
+| `android/app/src/main/res/drawable/ic_launcher_foreground.xml` | Android. The same shapes. The phone cuts the outer form, so everything important is inside the middle 66 of 108 units |
+| `android/app/src/main/res/drawable/ic_launcher_monochrome.xml` | Themed icons on Android 13 and later, in one colour |
+| `android/app/src/main/res/values/colors.xml` | The green background on Android |
+| `windows/runner/resources/app_icon.ico` | Windows app and installer, in nine sizes from 16 to 256 pixels. Up to 24 pixels the thin lines are left out |
+
 ## Dark theme
 
 | Item | Value |

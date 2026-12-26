@@ -55,13 +55,18 @@ void main() {
     root.deleteSync(recursive: true);
   });
 
-  UpdateStore open({String version = '0.1.2+3', String? target = 'windows-x64'}) => UpdateStore(
+  UpdateStore open({
+    String version = '0.1.2+3',
+    String? target = 'windows-x64',
+    DateTime Function() now = DateTime.now,
+  }) => UpdateStore(
     directory: Directory(p.join(root.path, 'updates')),
     currentVersion: AppVersion.parse(version),
     settings: settings,
     target: target,
     install: (file) async => installed.add(p.basename(file.path)),
     releases: 'http://127.0.0.1:${server.port}',
+    now: now,
   );
 
   test('compares versions by number', () {
@@ -97,25 +102,38 @@ void main() {
     }
   });
 
-  test('checks by itself once a day, and only when allowed', () async {
-    expect(await open().checkIfDue(), isTrue);
-    expect(await open().checkIfDue(), isFalse);
-    expect(requests, hasLength(1));
-    await settings.setLastUpdateCheck(DateTime.now().subtract(const Duration(days: 1, minutes: 1)));
-    expect(await open().checkIfDue(), isTrue);
-    await settings.setLastUpdateCheck(DateTime(2000));
-    await settings.setAutomaticUpdates(false);
-    expect(await open().checkIfDue(), isFalse);
-    expect(await open(target: null).checkIfDue(), isFalse);
+  test('checks at every start, and again after a pause', () async {
+    expect(await open(version: '0.2.0').checkOnOpen(), isFalse);
+    var now = DateTime(2026);
+    final updates = open(version: '0.2.0', now: () => now);
+    expect(await updates.checkOnOpen(), isFalse);
     expect(requests, hasLength(2));
+    now = now.add(const Duration(minutes: 9));
+    await updates.checkOnOpen();
+    expect(requests, hasLength(2));
+    now = now.add(const Duration(minutes: 1));
+    feed['version'] = '0.3.0';
+    expect(await updates.checkOnOpen(), isTrue);
+    // The user has been asked about it, so it is not offered again until the next start.
+    now = now.add(const Duration(days: 1));
+    expect(await updates.checkOnOpen(), isFalse);
+    expect(requests, hasLength(3));
+  });
+
+  test('checks by itself only when allowed', () async {
+    expect(await open(target: null).checkOnOpen(), isFalse);
+    await settings.setAutomaticUpdates(false);
+    expect(await open().checkOnOpen(), isFalse);
+    expect(requests, isEmpty);
   });
 
   test('a failed check is shown only when the user asked, and is tried again', () async {
     feedStatus = 404;
     final updates = open();
-    expect(await updates.checkIfDue(), isFalse);
+    expect(await updates.checkOnOpen(), isFalse);
     expect(updates.status, UpdateStatus.idle);
-    expect(settings.lastUpdateCheck, isNull);
+    expect(await updates.checkOnOpen(), isFalse);
+    expect(requests, hasLength(2));
     expect(await updates.check(), isFalse);
     expect(updates.status, UpdateStatus.checkFailed);
     feedStatus = 200;

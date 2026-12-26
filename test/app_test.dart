@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:pocketfolio/app.dart';
 import 'package:pocketfolio/downloads/download_store.dart';
 import 'package:pocketfolio/library/library_store.dart';
@@ -12,6 +13,8 @@ import 'package:pocketfolio/settings/settings_store.dart';
 import 'package:pocketfolio/updates/app_version.dart';
 import 'package:pocketfolio/updates/update_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher_platform_interface/link.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 /// Has already found an update, or is up to date.
 class _Updates extends UpdateStore {
@@ -158,4 +161,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('You have the latest version.'), findsOneWidget);
   });
+
+  for (final opens in [true, false]) {
+    testWidgets('links to the developer${opens ? '' : ', and gives the address without a browser'}', (tester) async {
+      final launcher = _Launcher(opens);
+      UrlLauncherPlatform.instance = launcher;
+      await start(tester, const Size(320, 700), []);
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      final row = find.text('Source code');
+      await tester.scrollUntilVisible(row, 100, scrollable: find.byType(Scrollable).last);
+      expect(find.text('About the developer'), findsOneWidget);
+      await tester.tap(find.text('Manula'));
+      await tester.pumpAndSettle();
+      expect(launcher.addresses, ['https://github.com/manula-sameera']);
+      expect(find.textContaining('could not be opened'), opens ? findsNothing : findsOneWidget);
+    });
+  }
+}
+
+class _Launcher extends UrlLauncherPlatform with MockPlatformInterfaceMixin {
+  _Launcher(this.opens);
+
+  final bool opens;
+  final addresses = <String>[];
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    addresses.add(url);
+    return opens;
+  }
 }
