@@ -29,6 +29,7 @@ Components marked "In the app" are included. Some others are used in the prototy
 | [Hanken Grotesk](https://github.com/google/fonts/tree/main/ofl/hankengrotesk) | Interface font | OFL 1.1 | In the app, with its licence. Licence file checked |
 | [file_picker](https://pub.dev/packages/file_picker) 13.6.3 | Choosing a file | MIT | In the app. Licence file checked |
 | [shared_preferences](https://pub.dev/packages/shared_preferences) 2.5.6, [path_provider](https://pub.dev/packages/path_provider) 2.1.7, [material_ui](https://pub.dev/packages/material_ui) 1.14.0 | Settings, app folders, interface parts | BSD 3-Clause | In the app. Licence files checked |
+| [url_launcher](https://pub.dev/packages/url_launcher) 6.3.3 | Opening links in the browser | BSD 3-Clause | In the app, already part of pdfrx. Licence files checked |
 | [intl](https://pub.dev/packages/intl) 0.20.3, [path](https://pub.dev/packages/path) 1.9.1 | Dates and translations, file paths | BSD 3-Clause | In the app. Licence files checked |
 | [Noto Sans Sinhala](https://github.com/notofonts/sinhala) 3.000 | Font for new text, regular and bold | OFL 1.1 | In the app, with its licence. Licence file checked. The files are the ["full" versions](https://github.com/notofonts/notofonts.github.io/tree/1409e184a48efb0d93ce4513f9ae5b4e07716afd/fonts/NotoSansSinhala/full/ttf) without hinting, made with the command below |
 | [pandukabhaya](https://pypi.org/project/pandukabhaya/) | FM Abhaya font mapping | MIT | Seen on its package page |

@@ -9,7 +9,8 @@ import '../downloads/checked_download.dart';
 import '../settings/settings_store.dart';
 import 'app_version.dart';
 
-const appReleases = 'https://github.com/manula-sameera/pocketfolio/releases';
+const appRepository = 'https://github.com/manula-sameera/pocketfolio';
+const appReleases = '$appRepository/releases';
 
 @immutable
 class AppUpdate {
@@ -45,9 +46,10 @@ class UpdateStore extends ChangeNotifier {
     required this.target,
     required this.install,
     this.releases = appReleases,
+    this.now = DateTime.now,
   });
 
-  static const _checkEvery = Duration(days: 1);
+  static const _pauseBetweenChecks = Duration(minutes: 10);
 
   final Directory directory;
   final AppVersion currentVersion;
@@ -57,9 +59,13 @@ class UpdateStore extends ChangeNotifier {
   final String? target;
   final Future<void> Function(File file) install;
   final String releases;
+  final DateTime Function() now;
 
   UpdateStatus _status = UpdateStatus.idle;
   AppUpdate? _update;
+
+  /// When GitHub last answered since the app was started.
+  DateTime? _lastAnswer;
   double _progress = 0;
   HttpClient? _download;
 
@@ -92,12 +98,17 @@ class UpdateStore extends ChangeNotifier {
     }
   }
 
-  /// Checks at most once a day, and only if the user allows it. True if there is an update.
-  Future<bool> checkIfDue() async {
-    if (!supported || !settings.automaticUpdates) return false;
-    final last = settings.lastUpdateCheck, now = DateTime.now();
-    // A last check in the future means that the clock was changed.
-    if (last != null && !last.isAfter(now) && now.difference(last) < _checkEvery) return false;
+  /// Checks when the app is started or comes back to the screen, if the user allows it.
+  /// True if there is an update that was not found before.
+  ///
+  /// Android often keeps the app running after the user leaves it, so opening it again is not always a new start.
+  /// File pickers and permission questions also bring it back, so there is a short pause between checks.
+  Future<bool> checkOnOpen() async {
+    if (!supported || !settings.automaticUpdates || _update != null) return false;
+    // A last answer in the future means that the clock was changed.
+    if (_lastAnswer case final last? when !last.isAfter(now()) && now().difference(last) < _pauseBetweenChecks) {
+      return false;
+    }
     final found = await check();
     // Being offline is normal, so an automatic check does not report it.
     if (_status == UpdateStatus.checkFailed) _set(UpdateStatus.idle);
@@ -112,7 +123,7 @@ class UpdateStore extends ChangeNotifier {
     try {
       final text = await _read(client).timeout(const Duration(seconds: 30));
       final latest = AppUpdate.fromJson(jsonDecode(text) as Map<String, dynamic>, target!, releases: releases);
-      await settings.setLastUpdateCheck(DateTime.now());
+      _lastAnswer = now();
       final newer = latest.version > currentVersion;
       _update = newer ? latest : null;
       _set(newer ? UpdateStatus.available : UpdateStatus.upToDate);

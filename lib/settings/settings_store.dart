@@ -6,7 +6,6 @@ class SettingsStore extends ChangeNotifier {
 
   static const _themeKey = 'theme';
   static const _automaticUpdatesKey = 'automaticUpdates';
-  static const _lastUpdateCheckKey = 'lastUpdateCheck';
   final SharedPreferences _preferences;
 
   ThemeMode get themeMode => ThemeMode.values.asNameMap()[_preferences.getString(_themeKey)] ?? ThemeMode.system;
@@ -22,13 +21,4 @@ class SettingsStore extends ChangeNotifier {
     await _preferences.setBool(_automaticUpdatesKey, value);
     notifyListeners();
   }
-
-  /// When the app last got an answer about updates.
-  DateTime? get lastUpdateCheck => switch (_preferences.getInt(_lastUpdateCheckKey)) {
-    final time? => DateTime.fromMillisecondsSinceEpoch(time),
-    null => null,
-  };
-
-  Future<void> setLastUpdateCheck(DateTime time) =>
-      _preferences.setInt(_lastUpdateCheckKey, time.millisecondsSinceEpoch);
 }

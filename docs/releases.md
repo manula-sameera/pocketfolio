@@ -24,8 +24,8 @@ Pull requests build the same files, under "Artifacts" on the run, but do not pub
 
 ## How the app updates itself
 
-1. When it is opened, and at most once a day, the app reads `update.json` from the newest release. The user can turn this off, or check at any time, in Settings. Being offline is not reported.
-2. If the version is newer, the app asks. It asks only on the main screen, never over a document or a scan.
+1. Each time it is opened, the app reads `update.json` from the newest release. Android often keeps an app running after the user leaves it, so coming back to the app counts too, if the last answer is at least 10 minutes old. The user can turn this off, or check at any time, in Settings. Being offline is not reported.
+2. If the version is newer, the app asks. It asks only on the main screen, never over a document or a scan. After "Later" it asks again at the next start.
 3. It downloads the file for the kind of build that is running, and deletes it if the size or the SHA-256 value is wrong.
 4. **Android:** the system installer opens and asks the user to confirm. The first time, Android also asks the user to allow installs from PocketFolio. Android refuses a file that is not signed with the same key as the installed app.
 5. **Windows:** a running program cannot replace its own files, so the app starts the installer and closes. The installer replaces the files and opens the app again.

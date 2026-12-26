@@ -112,7 +112,7 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   Future<void> _lookForUpdate() async {
-    if (await widget.updates.checkIfDue()) _updateToOffer = true;
+    if (await widget.updates.checkOnOpen()) _updateToOffer = true;
     _offerUpdate();
   }
 
